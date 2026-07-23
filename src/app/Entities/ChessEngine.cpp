@@ -74,7 +74,7 @@ ChessEngine::ChessEngine(EngineMode side, unsigned int seed, int depth)
         int fromIdxE = cE[0] - 16 * cE[1] + 799;
         int toIdxE   = cE[2] - 16 * cE[3] + 799;
         // From the saved board (bBackup) get the piece type and if it was a capture
-        int pieceTypeE = cE[toIdxE] & 7;
+        int pieceTypeE = b[cE[0] - 16 * cE[1] + 799] & 7;
         engineMove = formatPGNMove(fromIdxE, toIdxE, false, pieceTypeE);
         printf("%d. %s\n", moveNumber, engineMove.c_str());
 #endif

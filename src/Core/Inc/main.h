@@ -54,8 +54,9 @@ static const char* logo =
 "###############################################\n"
 " ST-Mate %s (c)\n"
 " Developed by: Alexander Kondratyev\n"
-" System:  STM32F103C8 | 64kB Flash | 20kB RAM\n"
-" Engine:  micro-Max v4.8 by H.G. Muller\n"
+" GitHub: www.github.com/AlexKondratyev/ST-Mate\n"
+" System: STM32F103C8 | 64kB Flash | 20kB RAM\n"
+" Engine: micro-Max v4.8 by H.G. Muller\n"
 "###############################################\n\n";
 
 static const char* helpText =
