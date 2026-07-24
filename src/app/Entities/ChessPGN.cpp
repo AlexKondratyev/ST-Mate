@@ -62,9 +62,7 @@ std::string ChessPGN::formatMoves() {
             sprintf(str, "%d. ", moveNumber++);
             ss.append(str);
         }
-        auto move_it = moves.begin();
-        std::advance(move_it, i);
-        ss.append(*move_it);
+        ss.append(moves[i]);
         // Add comments if any
 //        while (commentIndex < comments.size()) {
 //            ss.append(" ").append(comments[commentIndex]);

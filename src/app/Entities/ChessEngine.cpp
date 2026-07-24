@@ -117,7 +117,8 @@ void ChessEngine::loop()
     }
 
     makeBackup();
-    K=I;
+    K=I; N=0; // Reset N
+    Q=0; // CRITICALLY IMPORTANT: reset node limit before searching!
     if(*c-10) K=*c-16*c[1]+799,L=c[2]-16*c[3]+799;
     int est = D(-I,I,Q,O,1,searchDepth);
     if(!isMoveValid()) // If the move is illegal, wait for another
@@ -131,7 +132,9 @@ void ChessEngine::loop()
     std::string playerMove = formatPGNMove(fromIdx, toIdx, isCapture, pieceType);
     // Check if the human put the engine in mate
     makeBackup();
-    c[0]='\n'; K=I; N=0; // Reset N
+    c[0]='\n';
+    K=I; N=0; // Reset N
+    Q=0; // CRITICALLY IMPORTANT: reset node limit before searching!
     nodeLimit = 8;
     est = D(-I,I,Q,O,1, searchDepth);
     nodeLimit = maxNodeLimit;
@@ -189,8 +192,8 @@ void ChessEngine::loop()
     makeBackup();  // save the board before searching
     startThink = getCurrentTimeMs();
     c[0]='\n'; // Clear the buffer so the engine searches for the best move
-    K=I;
-    N=0; // CRITICALLY IMPORTANT: reset node limit before searching!
+    K=I; N=0; // Reset N
+    Q=0; // CRITICALLY IMPORTANT: reset node limit before searching!
     est = D(-I,I,Q,O,1,searchDepth);
     isMoveValid(); // Synchronize the last move flag
 
@@ -212,7 +215,9 @@ void ChessEngine::loop()
 
     // Check for mate after the engine's move
     makeBackup();
-    c[0]='\n'; K=I; N=0;
+    c[0]='\n';
+    K=I; N=0; // Reset N
+    Q=0; // CRITICALLY IMPORTANT: reset node limit before searching!
     nodeLimit = 8;
     est = D(-I, I, Q, O, 1, searchDepth);
     nodeLimit = maxNodeLimit;
@@ -408,6 +413,12 @@ bool ChessEngine::checkMove(const std::string& move)
     if (epCaptureIdx != -1) b[epCaptureIdx] = epBackup; // Restore the enemy pawn
 
     return !inCheck;
+}
+
+std::string ChessEngine::getEpSquareCoord()
+{
+    if (epSquare == 0) return ""; // 0 - no e.p.
+    return toCoord(epSquare);
 }
 
 std::string ChessEngine::getHelp()

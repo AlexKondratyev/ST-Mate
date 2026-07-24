@@ -44,8 +44,8 @@ private:
     float whiteThinkTime = 0;
     float blackThinkTime = 0;
 
-    const int maxNodeLimit = 64;
-    int nodeLimit = 64;
+    const int maxNodeLimit = 128;
+    int nodeLimit = 128;
     int kLast = BLACK;
 
     int k = BLACK;
@@ -99,6 +99,7 @@ public:
     Result getGameResult() override;
     bool isCastlingMove(const std::string& move, std::string& rockMove) override;
     bool checkMove(const std::string& move) override;
+    std::string getEpSquareCoord() override;
     std::string getHelp() override;
     void setMove(const std::string& move) override;
     std::string getMove() override;

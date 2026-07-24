@@ -193,15 +193,20 @@ bool Interactor::isStartPosition()
 
 void Interactor::drawValidMoves(const std::string& field)
 {
+	std::string epCoord = e->getEpSquareCoord();
 	for (int i = 0; i < 64; i++)
 	{
-		std::string moveTo = field+Converter::convert(i);
+		std::string destCoord = Converter::convert(i);
+		std::string moveTo = field + destCoord;
 		bool isValid = e->checkMove(moveTo);
 		if (isValid)
-			output->addAvailableMove(i, fields->getField(i) != Fields::none);
+		{
+			bool isAttack = (fields->getField(i) != Fields::none)
+			              || (!epCoord.empty() && destCoord == epCoord);
+			output->addAvailableMove(i, isAttack);
+		}
 	}
 }
-
 
 void Interactor::setSeed(unsigned int seed)
 {
