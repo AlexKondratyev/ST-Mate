@@ -2,8 +2,7 @@
 #define CHESSPGN_H
 
 #include <string>
-#include <list>
-#include <iterator>
+#include <vector>
 
 enum class GameResult {
     WHITE_WINS,
@@ -25,7 +24,7 @@ private:
     std::string fen;       // FEN
 
     // Game moves
-    std::list<std::string> moves;
+    std::vector<std::string> moves;
     // Comments
 //    std::vector<std::string> comments;
     // Game result
@@ -70,7 +69,7 @@ public:
     // Getters
     std::string getResult() const { return result; }
     GameResult getResultEnum() const { return gameResult; }
-    std::list<std::string> getMoves() const { return moves; }
+    std::vector<std::string> getMoves() const { return moves; }
 };
 
 

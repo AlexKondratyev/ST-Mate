@@ -44,8 +44,8 @@ private:
     float whiteThinkTime = 0;
     float blackThinkTime = 0;
 
-    const int maxNodeLimit = 64;
-    int nodeLimit = 64;
+    const int maxNodeLimit = 128;
+    int nodeLimit = 128;
     int kLast = BLACK;
 
     int k = BLACK;
