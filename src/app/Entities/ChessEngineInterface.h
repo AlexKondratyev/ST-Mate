@@ -25,6 +25,7 @@ public:
 
     virtual bool isCastlingMove(const std::string& move, std::string& rockMove) = 0;
     virtual bool checkMove(const std::string& move) = 0;   // check move, call D function for validation
+    virtual std::string getEpSquareCoord() = 0;
     virtual std::string getHelp() = 0;              // get hint
     virtual void setMove(const std::string& move) = 0;     // input move
     virtual std::string getMove() = 0;              // get engine move

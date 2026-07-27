@@ -99,6 +99,7 @@ public:
     Result getGameResult() override;
     bool isCastlingMove(const std::string& move, std::string& rockMove) override;
     bool checkMove(const std::string& move) override;
+    std::string getEpSquareCoord() override;
     std::string getHelp() override;
     void setMove(const std::string& move) override;
     std::string getMove() override;
