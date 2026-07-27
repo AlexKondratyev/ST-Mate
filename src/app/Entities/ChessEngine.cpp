@@ -211,7 +211,7 @@ void ChessEngine::loop()
     // Format the move
     std::string engineMove = formatPGNMove(fromIdxE, toIdxE, isCaptureE, pieceTypeE);
     // Move is legal - update the 50-move counter
-    updateFiftyMoveClock(pieceType, isCapture);  // ← use BEFORE changing the board
+    updateFiftyMoveClock(pieceTypeE, isCaptureE);  // ← use BEFORE changing the board
 
     // Check for mate after the engine's move
     makeBackup();

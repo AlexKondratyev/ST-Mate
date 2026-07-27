@@ -104,6 +104,7 @@ void DriverLED::animationPowerOn()
     }
     fill(0, 0, 0);
     refresh();
+    HAL_Delay(100);
 }
 
 DriverLED::~DriverLED()
