@@ -19,6 +19,11 @@
 
 #include "ChessEngine.h"
 
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wchar-subscripts"
+#pragma GCC diagnostic ignored "-Wparentheses"
+
+
 #define W while
 #define K(A,B) *(int*)(T+A+(B&8)+S*(B&7))
 #define J(A) K(y+A,b[y])-K(x+A,u)-K(H+A,t)
@@ -150,3 +155,5 @@ void ChessEngine::init()
     while(N-->M)
         T[N]=rand()>>9;
 }
+
+#pragma GCC diagnostic pop

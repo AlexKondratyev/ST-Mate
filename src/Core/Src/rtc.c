@@ -21,7 +21,9 @@
 #include "rtc.h"
 
 /* USER CODE BEGIN 0 */
+#include <stdio.h>
 #include "../../Drivers/stm32f1_rtc/stm32f1_rtc.h"
+#include "../../Drivers/stm32f1_rtc/timestamp.h"
 /* USER CODE END 0 */
 
 RTC_HandleTypeDef hrtc;

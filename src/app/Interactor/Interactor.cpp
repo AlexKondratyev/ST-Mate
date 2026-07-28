@@ -17,6 +17,8 @@ struct SettingsPGN settingsPGN = {
 	"Player2"
 };
 
+const char* modeStr[] = {"Engine black","PvP","Engine white", "Diagnostic"};
+
 Interactor::Interactor(OutputBoundary *output)
 {
 	this->output = output;

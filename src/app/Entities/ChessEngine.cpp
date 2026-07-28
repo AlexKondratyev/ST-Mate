@@ -3,7 +3,6 @@
 #include <memory.h>
 
 #define SHOW_MOVE true
-#define SHOW_THINK_TIME false
 #define SHOW_HELP_MOVE true
 #define SHOW_ESTIMATE false
 #define SHOW_BOARD false
@@ -66,7 +65,6 @@ ChessEngine::ChessEngine(EngineMode side, unsigned int seed, int depth)
         if(*c-10)K=*c-16*c[1]+799,L=c[2]-16*c[3]+799;   /* parse entered move */
         D(-I,I,Q,O,1,searchDepth);                                /* think or check & do*/
         moveNumber++;
-        startThink = getCurrentTimeMs();
         kLast = k;
         std::string engineMove;
 #if SHOW_MOVE
@@ -147,35 +145,16 @@ void ChessEngine::loop()
     if (!(est > -I + 1)) playerMove += "#"; // Mate
     else if (!isCheck().empty()) playerMove += "+"; // Check
 
-    unsigned int elapsed = 0;
-    if (startThink != -1) elapsed = getCurrentTimeMs() - startThink;
-    startThink = getCurrentTimeMs();
-
     if (k == WHITE)
     {
         moveNumber++;
 #if SHOW_MOVE
         printf("%d. %s\n", moveNumber, playerMove.c_str());
 #endif
-#if SHOW_THINK_TIME
-        if (elapsed) // not first move
-        {
-            whiteThinkTime += elapsed / 1000.0;
-            printf("White think time: %.3f s\n", elapsed / 1000.0);
-        }
-#endif
     } else {
 #if SHOW_MOVE
         printf("%d. %s\n", moveNumber, playerMove.c_str());
 #endif
-#if SHOW_THINK_TIME
-        if (elapsed) // not first move
-        {
-            blackThinkTime += elapsed / 1000.0;
-            printf("Black think time: %.3f s\n", elapsed / 1000.0);
-        }
-#endif
-
     }
     pgn->addMove(playerMove);
 #if SHOW_BOARD
@@ -190,7 +169,6 @@ void ChessEngine::loop()
     // ENGINE MOVE
     // ==========================================
     makeBackup();  // save the board before searching
-    startThink = getCurrentTimeMs();
     c[0]='\n'; // Clear the buffer so the engine searches for the best move
     K=I; N=0; // Reset N
     Q=0; // CRITICALLY IMPORTANT: reset node limit before searching!
@@ -230,8 +208,6 @@ void ChessEngine::loop()
     if (!(est > -I + 1)) engineMove += "#"; // Mate
     else if (!isCheck().empty()) engineMove += "+"; // Check
 
-    elapsed = getCurrentTimeMs() - startThink;
-    startThink = getCurrentTimeMs();
     // Output the engine's move
     if (k == WHITE)
     {
@@ -248,10 +224,6 @@ void ChessEngine::loop()
 #if SHOW_BOARD
     printf("%s", showBoard().c_str());
 #endif
-#if SHOW_THINK_TIME
-    printf("Engine think time: %.3f s\n", elapsed / 1000.0);
-#endif
-
     checkGameRule(est);
 }
 
@@ -428,10 +400,7 @@ std::string ChessEngine::getHelp()
     K=I;                                            /* invalid move       */
     N=0;
     if(*c-10)K=*c-16*c[1]+799,L=c[2]-16*c[3]+799;
-    int est = D(-I, I, Q, O, 1, searchDepth); /* Check & do the human movement */
-#if SHOW_ESTIMATE
-    printf("est: %d\n", est);
-#endif
+    D(-I, I, Q, O, 1, searchDepth); /* Check & do the human movement */
     std::string helpMove = cE;
     applyBackup();
 
@@ -551,8 +520,8 @@ std::string ChessEngine::isCheck()
                 int dir = 0;
                 if (diff % 16 == 0) dir = (diff > 0 ? 16 : -16); // Vertical
                 else if (std::abs(diff) < 8 && (i >> 4 == kingPos >> 4)) dir = (diff > 0 ? 1 : -1); // Horizontal
-                else if (diff % 15 == 0) dir = (diff > 0 ? 15 : -15); // Diagonal /
-                else if (diff % 17 == 0) dir = (diff > 0 ? 17 : -17); // Diagonal \
+                else if (diff % 15 == 0) dir = (diff > 0 ? 15 : -15); // Diagonal right to left
+                else if (diff % 17 == 0) dir = (diff > 0 ? 17 : -17); // Diagonal left to right
 
                 if (dir != 0)
                 {

@@ -40,10 +40,6 @@ private:
     int fiftyMoveClock = 0;
     int epSquare = 0;      // square for en passant capture
 
-    unsigned int startThink = -1;
-    float whiteThinkTime = 0;
-    float blackThinkTime = 0;
-
     const int maxNodeLimit = 128;
     int nodeLimit = 128;
     int kLast = BLACK;
