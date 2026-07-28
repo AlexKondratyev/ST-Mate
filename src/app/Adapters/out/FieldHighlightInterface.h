@@ -12,6 +12,7 @@ class FieldHighlightInterface
 {
 public:
 	virtual void setFieldHighlight(int index, unsigned char r, unsigned char g, unsigned char b) = 0;
+	virtual void animationCheckmate(uint8_t winningSide) = 0;
 	virtual void clearHighlight() = 0;
 
 };

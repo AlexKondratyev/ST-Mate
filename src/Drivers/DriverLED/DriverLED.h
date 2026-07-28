@@ -49,6 +49,7 @@ public:
 
 	virtual void message(const std::string &message) override;
 	virtual void setFieldHighlight(int index, unsigned char r, unsigned char g, unsigned char b) override;
+	virtual void animationCheckmate(uint8_t winningSide = 8) override;
 	virtual void clearHighlight() override;
 };
 

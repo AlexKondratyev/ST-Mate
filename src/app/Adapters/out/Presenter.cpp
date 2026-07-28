@@ -220,6 +220,7 @@ void Presenter::setCheck(int posAttack, int posKing)
 
 void Presenter::setCheckmate(int ws, int whiteKingPos, int blackKingPos)
 {
+	highlight->animationCheckmate(ws);
     winningSide  = ws;
     posWhiteKing = whiteKingPos;
     posBlackKing = blackKingPos;

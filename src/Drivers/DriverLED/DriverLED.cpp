@@ -107,6 +107,123 @@ void DriverLED::animationPowerOn()
     HAL_Delay(100);
 }
 
+void DriverLED::animationCheckmate(uint8_t winningSide)
+{
+    const int steps = 30;           // Количество шагов анимации
+    const int delayMs = 50;         // Задержка между шагами
+
+    // Определяем направление волн
+    // winningSide: WHITE = 8, BLACK = 16
+    // Белые сидят снизу (ряды 0-3), чёрные сверху (ряды 4-7)
+    bool whiteWins = (winningSide == 8);
+
+    for (int step = 0; step < steps; step++) {
+        // Коэффициент прогресса: от 0 до 1
+        float progress = (float)step / steps;
+
+        // Зелёная волна от победителя
+        // Если белые выиграли - волна идёт снизу вверх (от ряда 0 к центру)
+        // Если чёрные - сверху вниз (от ряда 7 к центру)
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                int ledIndex = row * 8 + (7 - col);
+
+                // Расстояние от победителя (0 - ближе к победителю, 7 - дальше)
+                int distFromWinner;
+                if (whiteWins) {
+                    distFromWinner = row; // 0 = низ (победитель), 7 = верх
+                } else {
+                    distFromWinner = 7 - row; // 0 = верх (победитель), 7 = низ
+                }
+
+                // Нормализуем расстояние в процентах
+                float distNorm = distFromWinner / 7.0f;
+
+                // Вычисляем фазу волны: волна идёт от победителя со скоростью progress
+                float wavePos = progress * 2.0f; // Волна проходит за 0.5 steps
+                float greenIntensity = 0;
+                float redIntensity = 0;
+
+                // Зелёная волна: идёт от победителя к центру
+                if (distNorm <= wavePos && distNorm <= 1.0f) {
+                    // Зелёная волна яркая только пока не дошла до центра
+                    float localProgress = distNorm / (wavePos + 0.01f);
+                    greenIntensity = (1.0f - localProgress) * 100.0f * (1.0f - distNorm * 0.5f);
+                    greenIntensity = fmax(0, greenIntensity);
+                }
+
+                // Красная волна: идёт от проигравшего к центру
+                float redDistNorm = 1.0f - distNorm; // Расстояние от проигравшего
+                float redWavePos = progress * 2.0f;
+                if (redDistNorm <= redWavePos && redDistNorm <= 1.0f && step < steps * 0.6f) {
+                    // Красная волна затухает быстрее, чтобы зелёная её выдавила
+                    float attenuation = 1.0f - (float)step / (steps * 0.7f);
+                    float localProgress = redDistNorm / (redWavePos + 0.01f);
+                    redIntensity = (1.0f - localProgress) * 80.0f * attenuation;
+                    redIntensity = fmax(0, redIntensity);
+                }
+
+                // В центре зелёная выдавливает красную
+                if (distNorm >= 0.3f && distNorm <= 0.7f) {
+                    // Центральная зона: зелёная доминирует
+                    float centerFactor = 1.0f - fabs(distNorm - 0.5f) * 4.0f;
+                    redIntensity *= (1.0f - centerFactor * 0.8f);
+                    greenIntensity += centerFactor * 20.0f * (progress > 0.3f ? 1.0f : progress / 0.3f);
+                }
+
+                // Ограничиваем значения
+                greenIntensity = fmin(100, fmax(0, greenIntensity));
+                redIntensity = fmin(100, fmax(0, redIntensity));
+
+                // Проверяем, есть ли фигура на этой клетке для дополнительного эффекта
+                // Если есть - делаем ярче
+                if (greenIntensity > 1 || redIntensity > 1) {
+                    uint8_t r = (uint8_t)redIntensity;
+                    uint8_t g = (uint8_t)greenIntensity;
+                    uint8_t b = 0;
+                    setPixel(ledIndex, r, g, b);
+                } else {
+                    setPixel(ledIndex, 0, 0, 0);
+                }
+            }
+        }
+
+        refresh();
+        HAL_Delay(delayMs);
+    }
+
+    // Финальный эффект: зелёная волна заполняет всю доску, а красная полностью исчезает
+    for (int row = 0; row < 8; row++) {
+        for (int col = 0; col < 8; col++) {
+            int ledIndex = row * 8 + (7 - col);
+            if (whiteWins) {
+                // Белые выиграли - вся доска зелёная
+                setPixel(ledIndex, 0, 80, 0);
+            } else {
+                setPixel(ledIndex, 0, 80, 0);
+            }
+        }
+    }
+    refresh();
+    HAL_Delay(500);
+
+    // Постепенное затухание до чёрного
+    for (int fade = 80; fade > 0; fade -= 5) {
+        for (int row = 0; row < 8; row++) {
+            for (int col = 0; col < 8; col++) {
+                int ledIndex = row * 8 + (7 - col);
+                setPixel(ledIndex, 0, fade, 0);
+            }
+        }
+        refresh();
+        HAL_Delay(30);
+    }
+
+    // Выключаем всё
+    fill(0, 0, 0);
+    refresh();
+}
+
 DriverLED::~DriverLED()
 {
 	delete[] colorsArray;
