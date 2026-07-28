@@ -69,7 +69,7 @@ public:
     // Getters
     std::string getResult() const { return result; }
     GameResult getResultEnum() const { return gameResult; }
-    std::vector<std::string> getMoves() const { return moves; }
+    const std::vector<std::string>& getMoves() const { return moves; }
 };
 
 

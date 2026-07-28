@@ -10,6 +10,7 @@ ChessPGN::ChessPGN(const std::string& whiteName, const std::string& blackName)
     : event("?"), site("?"), date("?"), round("?"),
     white(whiteName), black(blackName), gameResult(GameResult::ONGOING)
 {
+	moves.reserve(150);
 }
 
 std::string ChessPGN::formatTag(const std::string& name, const std::string& value) {
