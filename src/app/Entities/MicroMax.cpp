@@ -28,7 +28,7 @@
 #define K(A,B) *(int*)(T+A+(B&8)+S*(B&7))
 #define J(A) K(y+A,b[y])-K(x+A,u)-K(H+A,t)
 
-#define U 0x108
+#define U (1 << 8) + 8
 
 #pragma pack(push, 1)
 struct _ {int K,V;char X,Y,D;} A[U];           /* hash table, 16M+8 entries*/
@@ -52,8 +52,8 @@ int ChessEngine::D(int q, int l, int e, int E, int z, int n)
     X&=~M;                                        /* start at best-move hint  */
 
     W(d++<n||d<3||                                /* iterative deepening loop */
-                                  z&K==I&&(N<nodeLimit&d<98||                       /* root: deepen upto time   */
-                                  (K=X,L=Y&~M,d=3)))                          /* time's up: go do best    */
+      z&K==I&&(N<nodeLimit&d<98||                       /* root: deepen upto time   */
+      (K=X,L=Y&~M,d=3)))                          /* time's up: go do best    */
     {x=B=X;                                       /* start scan at prev. best */
         h=Y&S;                                       /* request try noncastl. 1st*/
         P=d<3?I:D(-l,1-l,-e,S,0,d-3);                /* Search null move         */
@@ -110,9 +110,9 @@ int ChessEngine::D(int q, int l, int e, int E, int z, int n)
                             m=v,X=x,Y=y|S&F;                        /* mark double move with S  */
                         if(h){h=0;goto A;}                       /* redo after doing old best*/
                         if(x+r-y|u&32|                           /* not 1st step,moved before*/
-                                                         p>2&(p-4|j-7||                        /* no P & no lateral K move,*/
-                                                                             b[G=x+3^r>>1&7]-k-6                   /* no virgin R in corner G, */
-                                                        ||b[G^1]|b[G^2])                      /* no 2 empty sq. next to R */
+                           p>2&(p-4|j-7||                        /* no P & no lateral K move,*/
+                           b[G=x+3^r>>1&7]-k-6                   /* no virgin R in corner G, */
+                           ||b[G^1]|b[G^2])                      /* no 2 empty sq. next to R */
                             )t+=p<5;                               /* fake capt. for nonsliding*/
                         else F=y;                                /* enable e.p.              */
                     }W(!t);                                   /* if not capt. continue ray*/
@@ -121,7 +121,7 @@ int ChessEngine::D(int q, int l, int e, int E, int z, int n)
         m=m+I|P==I?m:0;                              /* best loses K: (stale)mate*/
         if(a->D<99)                                  /* protect game history     */
             a->K=Z,a->V=m,a->D=d,                       /* always store in hash tab */
-                                          a->X=X|8*(m>q)|S*(m<l),a->Y=Y;              /* move, type (bound/exact),*/
+			a->X=X|8*(m>q)|S*(m<l),a->Y=Y;              /* move, type (bound/exact),*/
         //if(z)printf("%2d ply, %9d searched, score=%6d by %c%c%c%c\n",
         //       d-1,N-S,m,'a'+(X&7),'8'-(X>>4),'a'+(Y&7),'8'-(Y>>4&7)); /* uncomment for Kibitz */
         if (z && d > 2)

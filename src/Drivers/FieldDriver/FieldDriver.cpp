@@ -122,9 +122,9 @@ void FieldDriver::calibration()
 	saveFieldSettings();
 
 	printf("Calibration complete in: %ld ms\n", HAL_GetTick()-start);
-	printf("int32_t calibration_value[COUNT_ROW*COUNT_ROW] = {\n\t");
-	printCalibrateTable();
-	printf("};\n");
+//	printf("int32_t calibration_value[COUNT_ROW*COUNT_ROW] = {\n\t");
+//	printCalibrateTable();
+//	printf("};\n");
 	isCalibrate = false;
 }
 

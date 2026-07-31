@@ -18,11 +18,11 @@ static struct SettingsPGN {
 #else
 extern struct SettingsPGN {
 #endif
-    char event[32] = "Casual Game";
-    char site[32] = "Iserlohn, NRW GER";
-    short round = 1;
-    char white[32] = "Player 1";
-    char black[32] = "Player 2";
+    char	event[32]	= "Casual Game";
+    char	site[32]	= "Iserlohn, NRW GER";
+    short	round		= 1;
+    char	white[32]	= "Player 1";
+    char	black[32]	= "Player 2";
 } settingsPGN;
 #pragma pack(pop)
 
@@ -40,8 +40,7 @@ private:
     int fiftyMoveClock = 0;
     int epSquare = 0;      // square for en passant capture
 
-    const int maxNodeLimit = 128;
-    int nodeLimit = 128;
+    const int nodeLimit = 128;
     int kLast = BLACK;
 
     int k = BLACK;
@@ -81,6 +80,9 @@ private:
     std::string toCoord(int idx);
     std::string formatPGNMove(std::string move);
     std::string formatPGNMove(int from, int to, bool isCapture, int pieceType, bool isPromotion = false);
+    std::string formatPGNMove(int from, int to, bool isCapture, int pieceType, const char* preMoveBoard, bool isPromotion = false);
+    bool canReachGeometric(const char* board, int from, int to, int pieceType) const;
+    std::string getDisambiguation(const char* board, int from, int to, int pieceType, int color) const;
     void check50MoveRule();
     void updateFiftyMoveClock(int piece, bool isCapture);
 public:

@@ -35,7 +35,6 @@ uint8_t *LED_data = nullptr;
 DriverLED::DriverLED(FlashDriverInterface* flash)
 {
 	this->flash = flash;
-	colorsArray = new RGB[LED_COUNT];
 	LED_data = (uint8_t*)colorsArray;
 
 	period = 1 / TIMER_FREQ;
@@ -226,7 +225,7 @@ void DriverLED::animationCheckmate(uint8_t winningSide)
 
 DriverLED::~DriverLED()
 {
-	delete[] colorsArray;
+
 }
 
 uint8_t DriverLED::getBrightness() const

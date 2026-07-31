@@ -127,15 +127,13 @@ void ChessEngine::loop()
     // Legal move — update the 50-move counter
     updateFiftyMoveClock(pieceType, isCapture);  // ← use BEFORE changing the board
     updateEpSquare(c);
-    std::string playerMove = formatPGNMove(fromIdx, toIdx, isCapture, pieceType);
+    std::string playerMove = formatPGNMove(fromIdx, toIdx, isCapture, pieceType, bBackup);
     // Check if the human put the engine in mate
     makeBackup();
     c[0]='\n';
     K=I; N=0; // Reset N
     Q=0; // CRITICALLY IMPORTANT: reset node limit before searching!
-    nodeLimit = 8;
     est = D(-I,I,Q,O,1, searchDepth);
-    nodeLimit = maxNodeLimit;
 #if SHOW_ESTIMATE
     printf("est: %d\n", est);
 #endif
@@ -145,17 +143,12 @@ void ChessEngine::loop()
     if (!(est > -I + 1)) playerMove += "#"; // Mate
     else if (!isCheck().empty()) playerMove += "+"; // Check
 
+#if SHOW_MOVE
+        printf("%d. %s\n", moveNumber, playerMove.c_str());
+#endif
     if (k == WHITE)
-    {
         moveNumber++;
-#if SHOW_MOVE
-        printf("%d. %s\n", moveNumber, playerMove.c_str());
-#endif
-    } else {
-#if SHOW_MOVE
-        printf("%d. %s\n", moveNumber, playerMove.c_str());
-#endif
-    }
+
     pgn->addMove(playerMove);
 #if SHOW_BOARD
     printf("%s", showBoard().c_str());
@@ -187,7 +180,7 @@ void ChessEngine::loop()
 
     updateEpSquare(cE);
     // Format the move
-    std::string engineMove = formatPGNMove(fromIdxE, toIdxE, isCaptureE, pieceTypeE);
+    std::string engineMove = formatPGNMove(fromIdxE, toIdxE, isCaptureE, pieceTypeE, bBackup);
     // Move is legal - update the 50-move counter
     updateFiftyMoveClock(pieceTypeE, isCaptureE);  // ← use BEFORE changing the board
 
@@ -196,9 +189,7 @@ void ChessEngine::loop()
     c[0]='\n';
     K=I; N=0; // Reset N
     Q=0; // CRITICALLY IMPORTANT: reset node limit before searching!
-    nodeLimit = 8;
     est = D(-I, I, Q, O, 1, searchDepth);
-    nodeLimit = maxNodeLimit;
 #if SHOW_ESTIMATE
     printf("est: %d\n", est);
 #endif
@@ -209,17 +200,12 @@ void ChessEngine::loop()
     else if (!isCheck().empty()) engineMove += "+"; // Check
 
     // Output the engine's move
+#if SHOW_MOVE
+    printf("%d. %s\n", moveNumber, engineMove.c_str());
+#endif
     if (k == WHITE)
-    {
         moveNumber++;
-#if SHOW_MOVE
-        printf("%d. %s\n", moveNumber, engineMove.c_str());
-#endif
-    } else {
-#if SHOW_MOVE
-        printf("%d. %s\n", moveNumber, engineMove.c_str());
-#endif
-    }
+
     pgn->addMove(engineMove);
 #if SHOW_BOARD
     printf("%s", showBoard().c_str());
@@ -769,6 +755,122 @@ std::string ChessEngine::formatPGNMove(int from, int to, bool isCapture, int pie
     if (isPromotion) {
         pgnMove += "=Q";
     }
+
+    return pgnMove;
+}
+
+bool ChessEngine::canReachGeometric(const char* board, int from, int to, int pieceType) const
+{
+    int diff = to - from;
+    switch (pieceType)
+    {
+    case 3: { // Knight
+        int ad = diff < 0 ? -diff : diff;
+        return (ad == 14 || ad == 18 || ad == 31 || ad == 33);
+    }
+    case 4: { // King
+        int ad = diff < 0 ? -diff : diff;
+        return (ad == 1 || ad == 15 || ad == 16 || ad == 17);
+    }
+    case 5: case 6: case 7: { // Bishop, Rook, Queen
+        int dir = 0;
+        int fromRank = from >> 4, toRank = to >> 4;
+        if (diff % 16 == 0) dir = (diff > 0 ? 16 : -16);
+        else if (fromRank == toRank) dir = (diff > 0 ? 1 : -1);
+        else if (diff % 15 == 0) dir = (diff > 0 ? 15 : -15);
+        else if (diff % 17 == 0) dir = (diff > 0 ? 17 : -17);
+        if (!dir) return false;
+
+        int adir = dir < 0 ? -dir : dir;
+        bool canMove = (pieceType == 7) ||
+                       (pieceType == 6 && (adir == 1 || adir == 16)) ||
+                       (pieceType == 5 && (adir == 15 || adir == 17));
+        if (!canMove) return false;
+
+        int p = from + dir;
+        while (p != to)
+        {
+            if (board[p] & 31) return false; // путь перекрыт
+            p += dir;
+        }
+        return true;
+    }
+    default:
+        return false;
+    }
+}
+
+std::string ChessEngine::getDisambiguation(const char* board, int from, int to, int pieceType, int color) const
+{
+    int fromFile = from & 7;
+    int fromRank = from >> 4;
+    bool sameFile = false, sameRank = false, ambiguous = false;
+
+    for (int idx = 0; idx < 128; idx++)
+    {
+        if (idx & 0x88) continue;
+        if (idx == from) continue;
+        char piece = board[idx];
+        if ((piece & 7) != pieceType) continue;
+        if ((piece & 24) != color) continue;
+        if (!canReachGeometric(board, idx, to, pieceType)) continue;
+
+        ambiguous = true;
+        if ((idx & 7) == fromFile) sameFile = true;
+        if ((idx >> 4) == fromRank) sameRank = true;
+    }
+
+    if (!ambiguous) return "";
+
+    std::string dis;
+    if (!sameFile) dis += (char)('a' + fromFile);
+    else if (!sameRank) dis += (char)('1' + (7 - fromRank));
+    else { dis += (char)('a' + fromFile); dis += (char)('1' + (7 - fromRank)); }
+    return dis;
+}
+
+std::string ChessEngine::formatPGNMove(int from, int to, bool isCapture, int pieceType,
+                                        const char* preMoveBoard, bool isPromotion) {
+    std::string pgnMove;
+    int fromFile = from & 7;
+    int toFile = to & 7;
+    int toRank = to >> 4;
+
+    if (pieceType == 4) {
+        if (from == 116 && to == 118) return "O-O";
+        if (from == 116 && to == 114) return "O-O-O";
+        if (from == 4 && to == 6) return "O-O";
+        if (from == 4 && to == 2) return "O-O-O";
+    }
+
+    if (pieceType < 3 && (toRank == 0 || toRank == 7)) {
+        isPromotion = true;
+    }
+
+    char pieceChar = ' ';
+    switch (pieceType) {
+    case 1: case 2: pieceChar = ' '; break;
+    case 3: pieceChar = 'N'; break;
+    case 4: pieceChar = 'K'; break;
+    case 5: pieceChar = 'B'; break;
+    case 6: pieceChar = 'R'; break;
+    case 7: pieceChar = 'Q'; break;
+    }
+
+    if (pieceChar != ' ') {
+        pgnMove += pieceChar;
+        int color = preMoveBoard[from] & 24;
+        pgnMove += getDisambiguation(preMoveBoard, from, to, pieceType, color);
+    } else if (isCapture) {
+        pgnMove += 'a' + fromFile;
+    }
+
+    if (isCapture) pgnMove += 'x';
+
+    pgnMove += 'a' + toFile;
+    pgnMove += '1' + (7 - toRank);
+
+    if (isPromotion) pgnMove += "=Q";
 
     return pgnMove;
 }

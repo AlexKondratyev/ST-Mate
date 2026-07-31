@@ -29,7 +29,7 @@ class DriverLED : public FieldHighlightInterface, public Listener
 private:
 	uint8_t brightness = 20; // must <= 25%
 
-	RGB *colorsArray = nullptr;
+	RGB colorsArray[LED_COUNT];
 	FlashDriverInterface *flash = nullptr;
 
 	void animationPowerOn();

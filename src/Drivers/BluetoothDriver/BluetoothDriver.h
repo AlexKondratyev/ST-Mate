@@ -32,7 +32,7 @@ private:
 
     // Buffers for AT command work
     static constexpr uint16_t AT_TIMEOUT = 500;  // AT command timeout (ms)
-    static constexpr uint16_t RX_BUFFER_SIZE = 64; // Receive buffer size
+    static constexpr uint16_t RX_BUFFER_SIZE = 32; // Receive buffer size
 
     void init();
     std::string receiveData();
