@@ -397,7 +397,7 @@ int main(void)
   }
 
   state.cpuVoltage = fieldDriver.getVRef();
-  state.seed = hwCfg.prngEnabled ? fieldDriver.getSeed() : 25;
+  state.seed = hwCfg.prngEnabled ? fieldDriver.getSeed() : 22;
   interactor.setSeed(state.seed);
 
   // Subscribe to Bluetooth messages

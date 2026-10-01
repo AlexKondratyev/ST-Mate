@@ -13,11 +13,7 @@
 #include "ChessPGN.h"
 
 #pragma pack(push, 1)
-#ifndef STM32F103xB
-static struct SettingsPGN {
-#else
 extern struct SettingsPGN {
-#endif
     char	event[32]	= "Casual Game";
     char	site[32]	= "Iserlohn, NRW GER";
     short	round		= 1;
@@ -36,7 +32,7 @@ private:
     bool isLastMoveValid = true;
     unsigned int seed = 0;
 
-    int moveNumber = 0;
+    int moveNumber = 1;
     int fiftyMoveClock = 0;
     int epSquare = 0;      // square for en passant capture
 

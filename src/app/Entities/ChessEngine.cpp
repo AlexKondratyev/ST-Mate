@@ -64,7 +64,6 @@ ChessEngine::ChessEngine(EngineMode side, unsigned int seed, int depth)
         N=0;
         if(*c-10)K=*c-16*c[1]+799,L=c[2]-16*c[3]+799;   /* parse entered move */
         D(-I,I,Q,O,1,searchDepth);                                /* think or check & do*/
-        moveNumber++;
         kLast = k;
         std::string engineMove;
 #if SHOW_MOVE
@@ -146,7 +145,7 @@ void ChessEngine::loop()
 #if SHOW_MOVE
         printf("%d. %s\n", moveNumber, playerMove.c_str());
 #endif
-    if (k == WHITE)
+    if (k == BLACK)
         moveNumber++;
 
     pgn->addMove(playerMove);
@@ -203,7 +202,7 @@ void ChessEngine::loop()
 #if SHOW_MOVE
     printf("%d. %s\n", moveNumber, engineMove.c_str());
 #endif
-    if (k == WHITE)
+    if (k == BLACK)
         moveNumber++;
 
     pgn->addMove(engineMove);

@@ -10,11 +10,11 @@
 #include "../Entities/Converter.h"
 
 struct SettingsPGN settingsPGN = {
-	"Casual Game",
-	"Iserlohn, NRW GER",
-	1,
-	"Player1",
-	"Player2"
+    "Casual Game",
+    "Iserlohn, NRW GER",
+    1,
+    "Player1",
+    "Player2"
 };
 
 const char* modeStr[] = {"Engine black","PvP","Engine white", "Diagnostic"};
@@ -31,10 +31,11 @@ Interactor::Interactor(GameMode mode, OutputBoundary *output, FlashDriverInterfa
 	this->mode = mode;
 	this->output = output;
 	this->flash = flash;
-	if (flash->isInit())
-	{
-		loadPlaySettings();
-	}
+    if (flash != nullptr)
+    {
+        if (flash->isInit())
+            loadPlaySettings();
+    }
 	this->output->setGameMode(mode);
 }
 
@@ -58,7 +59,6 @@ void Interactor::run()
 	switch (gameState) {
 		case NO_POSITION:
 		{
-//			gameState = GAME;
 			if(isStartPosition())
 			{
 				printf("New game start\n");
@@ -79,7 +79,6 @@ void Interactor::run()
 					break;
 				case PLAYER_VS_PLAYER:
 					runPvsP();
-//					e->setFEN("3k4/ppp1n1n1/7p/3p4/P2P4/2PB3P/1P3r1P/2K1R3 w - - 3 27");
 					break;
 				default:
 					break;

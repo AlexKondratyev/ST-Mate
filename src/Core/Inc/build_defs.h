@@ -111,14 +111,14 @@
 
 #endif
 
-#if VERSION_PATCH > 100
+#if VERSION_PATCH >= 100
 
 #define VERSION_PATCH_INIT \
     ((VERSION_PATCH / 100) + '0'), \
     (((VERSION_PATCH % 100) / 10) + '0'), \
     ((VERSION_PATCH % 10) + '0')
 
-#elif VERSION_PATCH > 10
+#elif VERSION_PATCH >= 10
 
 #define VERSION_PATCH_INIT \
     ((VERSION_PATCH / 10) + '0'), \

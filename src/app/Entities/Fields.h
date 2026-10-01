@@ -20,10 +20,10 @@ private:
 	FieldState fields[64] = {none};
 
 public:
-	Fields() {};
+    Fields() {}
 	bool operator!=(const Fields& rhs){return memcmp(this->fields, rhs.fields, 64) != 0;}
-	virtual ~Fields() {};
+    virtual ~Fields() {}
 	FieldState getField(int i) {return fields[i];}
-	void setField(int i, FieldState state) {fields[i] = state;};
+    void setField(int i, FieldState state) {fields[i] = state;}
 };
 #endif /* ENTITIES_FIELDS_H_ */
