@@ -10,6 +10,6 @@
 
 #define VERSION_MAJOR 1
 #define VERSION_MINOR 0
-#define VERSION_PATCH 10
+#define VERSION_PATCH 11
 
 #endif /* INC_VERSION_NUM_H_ */

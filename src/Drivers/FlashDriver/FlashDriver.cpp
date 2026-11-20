@@ -196,7 +196,9 @@ bool FlashDriver::eraseRange(uint32_t startAddr, uint32_t endAddr) {
 
 bool FlashDriver::isInit()
 {
-	return (id != 0xFFFFFF);
+	bool isInit = id != 0xFFFFFF;
+	if (!isInit) printf("\nFLASH ERROR (NOT INIT)!!!\n");
+	return isInit;
 }
 
 bool FlashDriver::read(uint32_t addr, uint8_t* data, uint32_t len) {

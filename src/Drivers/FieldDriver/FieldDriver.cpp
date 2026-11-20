@@ -31,6 +31,7 @@ struct FieldsSettings {
 		1974, 1963, 1943, 1977, 1980, 1972, 1986, 2035,
 		2063, 1960, 1957, 1958, 1987, 2043, 2027, 1929,
 	};
+	uint32_t crc = 0;
 } fieldsSetting;
 #pragma pack(pop)
 
@@ -248,16 +249,27 @@ void FieldDriver::message(const std::string &message)
 
 void FieldDriver::loadFieldSettings()
 {
-	if(flash->isInit())
-	{
+	if(!flash->isInit())
+		return;
+
+	uint8_t readTry = 3;
+	do {
 		flash->read(0, (uint8_t*)&fieldsSetting, sizeof(FieldsSettings));
-	}
+		uint32_t crc = crc32((uint8_t*)&fieldsSetting, sizeof(FieldsSettings)-sizeof(uint32_t));
+
+		if (crc != fieldsSetting.crc)
+			printf("\nREAD CALIBRATION VALUES ERROR (CRC FAIL)!!!\n");
+		else
+			return;
+
+	}while (readTry--);
 }
 
 void FieldDriver::saveFieldSettings()
 {
 	if(flash->isInit())
 	{
+		fieldsSetting.crc = crc32((uint8_t*)&fieldsSetting, sizeof(FieldsSettings)-sizeof(uint32_t));
 		flash->write(0, (uint8_t*)&fieldsSetting, sizeof(FieldsSettings));
 	}
 }
