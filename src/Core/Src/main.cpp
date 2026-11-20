@@ -154,7 +154,7 @@ static RuntimeState   state;
 
 void reboot()
 {
-	HAL_UART_Transmit(&huart1, (const uint8_t*)"ST-Mate will reboot\n", 20, 100);
+	HAL_UART_Transmit(&huart1, (const uint8_t*)"ST-Mate will reboot\n\n", 20, 100);
 	NVIC_SystemReset();
 }
 
