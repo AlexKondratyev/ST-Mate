@@ -23,24 +23,19 @@
 */
 inline uint32_t crc32(uint8_t *buf, size_t len)
 {
-	uint32_t crc_table[256];
-	uint32_t crc; int i, j;
+	// Bitwise CRC-32 (poly 0xEDB88320) without a 1 KB lookup table: on this
+	// 20 KB MCU the table would have to live on the stack or eat RAM/flash.
+	// It is only used for the small settings structures, so speed is fine.
+	uint32_t crc = 0xFFFFFFFFUL;
 
-    for (i = 0; i < 256; i++)
-    {
-        crc = i;
-        for (j = 0; j < 8; j++)
-            crc = crc & 1 ? (crc >> 1) ^ 0xEDB88320UL : crc >> 1;
+	while (len--)
+	{
+		crc ^= *buf++;
+		for (int bit = 0; bit < 8; ++bit)
+			crc = (crc >> 1) ^ (0xEDB88320UL & (0UL - (crc & 1UL)));
+	}
 
-        crc_table[i] = crc;
-    };
-
-    crc = 0xFFFFFFFFUL;
-
-    while (len--)
-        crc = crc_table[(crc ^ *buf++) & 0xFF] ^ (crc >> 8);
-
-    return crc ^ 0xFFFFFFFFUL;
+	return crc ^ 0xFFFFFFFFUL;
 }
 
 class FlashDriverInterface

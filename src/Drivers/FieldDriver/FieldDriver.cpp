@@ -41,6 +41,18 @@ uint8_t selector = 0;
 uint16_t adcValue[CHANNEL_NUM+1] = {0};
 uint16_t vRef = 3300;
 
+// Restore the built-in calibration values and keep the filter in sync with
+// them, so the first run() does not report every square as occupied.
+static void setDefaultFieldSettings()
+{
+	FieldsSettings defaults;
+	defaults.crc = 0;
+	fieldsSetting = defaults;
+
+	for (int i = 0; i < COUNT_ROW*COUNT_ROW; ++i)
+		filtered_values[i] = (uint16_t)fieldsSetting.calibration_value[i];
+}
+
 void setChannel(uint8_t ch)
 {
 	HAL_GPIO_WritePin(GPIOA, ADC_S0_Pin, (GPIO_PinState)((ch >> 0) & 1u));
@@ -250,19 +262,38 @@ void FieldDriver::message(const std::string &message)
 void FieldDriver::loadFieldSettings()
 {
 	if(!flash->isInit())
+	{
+		setDefaultFieldSettings();
 		return;
+	}
 
-	uint8_t readTry = 3;
-	do {
-		flash->read(0, (uint8_t*)&fieldsSetting, sizeof(FieldsSettings));
+	bool loaded = false;
+	for (uint8_t attempt = 0; attempt < 3 && !loaded; ++attempt)
+	{
+		if (!flash->read(0, (uint8_t*)&fieldsSetting, sizeof(FieldsSettings)))
+		{
+			printf("\nREAD CALIBRATION VALUES ERROR (READ FAIL)!!!\n");
+			continue;
+		}
+
 		uint32_t crc = crc32((uint8_t*)&fieldsSetting, sizeof(FieldsSettings)-sizeof(uint32_t));
-
-		if (crc != fieldsSetting.crc)
-			printf("\nREAD CALIBRATION VALUES ERROR (CRC FAIL)!!!\n");
+		if (crc == fieldsSetting.crc)
+			loaded = true;
 		else
-			return;
+			printf("\nREAD CALIBRATION VALUES ERROR (CRC FAIL)!!!\n");
+	}
 
-	}while (readTry--);
+	if (!loaded)
+	{
+		printf("\nUSING DEFAULT CALIBRATION VALUES!!!\n");
+		setDefaultFieldSettings();
+		return;
+	}
+
+	// Filter must start from the loaded calibration, otherwise the first
+	// run() sees a huge difference and marks all 64 squares as occupied.
+	for (int i = 0; i < COUNT_ROW*COUNT_ROW; ++i)
+		filtered_values[i] = (uint16_t)fieldsSetting.calibration_value[i];
 }
 
 void FieldDriver::saveFieldSettings()

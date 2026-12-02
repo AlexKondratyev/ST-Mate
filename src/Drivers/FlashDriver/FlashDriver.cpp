@@ -228,8 +228,12 @@ bool FlashDriver::write(uint32_t addr, const uint8_t* data, uint32_t len) {
     uint32_t firstSector = addr / SECTOR_SIZE;
     uint32_t lastSector  = (addr + len - 1) / SECTOR_SIZE;
 
-    // Buffer for one sector (4 KB)
-    uint8_t sectorBuffer[SECTOR_SIZE];
+    // Buffer for one sector (4 KB).
+    // Must be static: the linker script reserves only 1 KB for the stack
+    // (STM32F103C8TX_FLASH.ld, _Min_Stack_Size), so a 4 KB local would
+    // overflow it. This also makes write() non-reentrant, which is fine
+    // for the single-threaded main loop.
+    static uint8_t sectorBuffer[SECTOR_SIZE];
 
     for (uint32_t sectorIdx = firstSector; sectorIdx <= lastSector; ++sectorIdx) {
         uint32_t sectorStart = sectorIdx * SECTOR_SIZE;

@@ -7,6 +7,7 @@
 
 #include "BluetoothDriver.h"
 #include "usart.h"
+#include <cctype>
 
 BluetoothDriver* btDriver = nullptr;
 extern "C"
@@ -45,8 +46,12 @@ BluetoothDriver::~BluetoothDriver()
 void BluetoothDriver::init()
 {
     // Clear buffers
-	rxDataBuffer.resize(RX_BUFFER_SIZE);
+    rxHead = 0;
+    rxTail = 0;
+    rxRingOverflow = false;
     rxDataBuffer.clear();
+    rxLineTooLong = false;
+    receivedCommand.clear();
     rxInProgress = false;
 
     // Start asynchronous data reception
@@ -65,38 +70,79 @@ bool BluetoothDriver::sendData(const std::string &data)
 
 bool BluetoothDriver::isDataAvailable()
 {
-	return !rxDataBuffer.empty();
+	processRx();
+	return !receivedCommand.empty();
 }
 
 std::string BluetoothDriver::receiveData()
 {
-    return rxDataBuffer;
+    processRx();
+    std::string command = receivedCommand;
+    receivedCommand.clear();
+    return command;
 }
 
 void BluetoothDriver::handleUartRxComplete()
 {
-    // One byte received
+    // One byte received. This runs in the UART ISR, so keep it to a plain
+    // byte copy into the ring: no heap allocation and no std::string here.
     uint8_t receivedByte = rxBuffer[0];
-    rxDataBuffer.push_back(receivedByte);
+    uint8_t nextHead = static_cast<uint8_t>((rxHead + 1u) % RX_BUFFER_SIZE);
+
+    if (nextHead != rxTail) {
+        rxRing[rxHead] = receivedByte;
+        rxHead = nextHead;
+    } else {
+        // Main loop is too slow or the peer sends without line endings.
+        rxRingOverflow = true;
+    }
 
     // Restart reception
     if (HAL_UART_Receive_IT(_huart, rxBuffer, 1) != HAL_OK) {
         rxInProgress = false;
     }
+}
 
-	if (
-			rxDataBuffer.size() > 1 &&
-			rxDataBuffer[rxDataBuffer.size()-2] == '\r' &&
-			rxDataBuffer[rxDataBuffer.size()-1] == '\n')
-	{
-		rxDataBuffer=rxDataBuffer.substr(0, rxDataBuffer.size()-2);
-	    for (char &c : rxDataBuffer) {
-	    	if (c == ':' || c == '\r') break;
-	        c = std::toupper(static_cast<unsigned char>(c));
-	    }
-	    receivedCommand = rxDataBuffer;
-		rxDataBuffer.clear();
-	}
+void BluetoothDriver::processRx()
+{
+    if (rxRingOverflow) {
+        // Some bytes were dropped: throw away the buffered bytes and ignore
+        // the rest of this line, so a truncated tail is not executed.
+        rxRingOverflow = false;
+        rxDataBuffer.clear();
+        rxTail = rxHead;
+        rxLineTooLong = true;
+    }
+
+    while (rxTail != rxHead) {
+        char c = static_cast<char>(rxRing[rxTail]);
+        rxTail = static_cast<uint8_t>((rxTail + 1u) % RX_BUFFER_SIZE);
+
+        if (c == '\n') {
+            if (!rxDataBuffer.empty() && rxDataBuffer.back() == '\r')
+                rxDataBuffer.pop_back();
+
+            if (!rxLineTooLong && !rxDataBuffer.empty()) {
+                for (char &ch : rxDataBuffer) {
+                    if (ch == ':' || ch == '\r')
+                        break;
+                    ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+                }
+                receivedCommand = rxDataBuffer;
+            }
+
+            rxDataBuffer.clear();
+            rxLineTooLong = false;
+        } else if (rxLineTooLong) {
+            // Discard until the next newline.
+        } else if (rxDataBuffer.size() < MAX_COMMAND_LENGTH) {
+            rxDataBuffer.push_back(c);
+        } else {
+            // Do not let an endless line exhaust the heap.
+            rxLineTooLong = true;
+            rxDataBuffer.clear();
+        }
+    }
 }
 
 bool BluetoothDriver::sendATCommand(const std::string &command,
@@ -122,16 +168,13 @@ bool BluetoothDriver::sendCommandAndGetResponse(const std::string &command,
     uint32_t startTime = HAL_GetTick();
 
     while ((HAL_GetTick() - startTime) < AT_TIMEOUT) {
-            // Check for end of line
-            if (rxDataBuffer.size() > 1
-           		&& rxDataBuffer[rxDataBuffer.size()-2] == '\r'
-           	    && rxDataBuffer[rxDataBuffer.size()-1] == '\n') { break; }
+        processRx();
+        if (!receivedCommand.empty()) { break; }
     }
 
-    if (rxDataBuffer.size() > 0) {
-        // Removing carriage return and line feed characters
-        response = rxDataBuffer;
-    	rxDataBuffer.clear();
+    if (!receivedCommand.empty()) {
+        response = receivedCommand;
+        receivedCommand.clear();
         return true;
     }
 
@@ -140,6 +183,9 @@ bool BluetoothDriver::sendCommandAndGetResponse(const std::string &command,
 
 void BluetoothDriver::run()
 {
+	// Decode received bytes in the main loop, never in the UART ISR.
+	processRx();
+
 	if(receivedCommand.empty())
 		return;
 	notify(receivedCommand);

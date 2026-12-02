@@ -32,14 +32,14 @@ void TS_GetDateTime(uint32_t stamp, uint8_t *year, uint8_t *month, uint8_t *day,
 	*year = 0; *month = 1; *day = 1; *hours = 0; *minutes = 0; *seconds = 0;
 	while(1) { // Разбить секунды на года
 		if ((*year % 4) == 0) { // Если висоскосный год обрабатывается
-			if (tempStamp > 366 * 24 * 60 * 60) { // Год тут есть точно
+			if (tempStamp >= 366 * 24 * 60 * 60) { // Год тут есть точно
 				tempStamp -= 366 * 24 * 60 * 60;
 				*year = *year + 1; // Прирастить год и убавить из штампа кол-во секунд в этом году
 			}
 			else break; // Года не наберется
 		}
 		else { // Если обрабатывается невисокосный год
-			if (tempStamp > 365 * 24 * 60 * 60) { // Год тут есть точно
+			if (tempStamp >= 365 * 24 * 60 * 60) { // Год тут есть точно
 				tempStamp -= 365 * 24 * 60 * 60;
 				*year = *year + 1; // Прирастить год и убавить из штампа кол-во секунд в этом году
 			}
@@ -48,14 +48,14 @@ void TS_GetDateTime(uint32_t stamp, uint8_t *year, uint8_t *month, uint8_t *day,
 	}
 	while(1) { // Разбить секунды на месяцы
 		if (((*year % 4) == 0) && *month == 2) { // Если февраль високосного года
-			if (tempStamp > 29 * 24 * 60 * 60) { // Месяц тут точно есть
+			if (tempStamp >= 29 * 24 * 60 * 60) { // Месяц тут точно есть
 				tempStamp -= 29 * 24 * 60 * 60;
 				*month = *month + 1;
 			}
 			else break; // Нет месяца
 		}
 		else { // Другие месяцы високосных и невисокосных лет
-			if (tempStamp > (uint32_t)daysInMonth[*month - 1] * 24 * 60 * 60) { // Есть месяц
+			if (tempStamp >= (uint32_t)daysInMonth[*month - 1] * 24 * 60 * 60) { // Есть месяц
 				tempStamp -= (uint32_t)daysInMonth[*month - 1] * 24 * 60 * 60;
 				*month = *month + 1;
 			}
@@ -64,7 +64,7 @@ void TS_GetDateTime(uint32_t stamp, uint8_t *year, uint8_t *month, uint8_t *day,
 	}
 	// Разбить секунды на дни
 	while(1) {
-		if (tempStamp > 24 * 60 * 60) { // секунд хватает на день
+		if (tempStamp >= 24 * 60 * 60) { // секунд хватает на день
 			*day = *day + 1;
 			tempStamp -= 24 * 60 * 60;
 		}
@@ -72,7 +72,7 @@ void TS_GetDateTime(uint32_t stamp, uint8_t *year, uint8_t *month, uint8_t *day,
 	}
 	// Разбить секунды на часы
 	while(1) {
-		if (tempStamp > 60 * 60) {
+		if (tempStamp >= 60 * 60) {
 			*hours = *hours + 1;
 			tempStamp -= 60 * 60;
 		}
@@ -80,14 +80,14 @@ void TS_GetDateTime(uint32_t stamp, uint8_t *year, uint8_t *month, uint8_t *day,
 	}
 	// Разбить секунды на минуты
 	while(1) {
-		if (tempStamp > 60) {
+		if (tempStamp >= 60) {
 			tempStamp -= 60;
 			*minutes = *minutes + 1;
 		}
 		else break;
 	}
 	// Оставшиеся секунды
-	*seconds = tempStamp -1;
+	*seconds = tempStamp;
 }
 
 // Вычисляет день недели любой даты начиная с 2023. Дни 1 - 31, месяцы 1 - 12, год 23 - 99
