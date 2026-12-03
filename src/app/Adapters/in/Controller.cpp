@@ -33,7 +33,7 @@ void Controller::fieldStatus(Fields &fields)
 
 	const uint32_t curTic = HAL_GetTick();
 
-	if (curTic - lastMove < 100) // ms
+	if (curTic - lastMove < 10) // ms
 		return;
 
 	// Report at most one changed square per window. Sending all changes at
