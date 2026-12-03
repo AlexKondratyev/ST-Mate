@@ -35,7 +35,7 @@
     {\large \textbf{Электронная шахматная доска}}\\[0.5cm]
     {\large \textbf{«ST-Mate»}}\\[2cm]
     {\Large \textbf{РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ}}\\[1cm]
-    {\large \textbf{Версия 1.0.11}}\\[3cm]
+    {\large \textbf{Версия 1.1.0}}\\[3cm]
     \begin{figure}[H]
     \centering
     \includegraphics[width=0.6\textwidth]{logo.png}
@@ -384,8 +384,49 @@
 Также выводится PGN текущий партии для возможности её сохранения и анализа. Вывод об инициализации, запуске, ходе игры и результате в формате PGN представлен на рис. \ref{fig:log}
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\textwidth]{log.png}
+    \centering    
+    \begin{lstlisting}
+Voltage CPU: 3.278: OK
+Flash state: OK
+DateTime: 03.12.2026 11:39:26
+Mode: PvP
+RNG: ON. seed: 724952
+Initialization...successes
+###############################################
+#    ___________      __  ___        __       #
+#   / ___/_  __/     /  |/  /____   / /_ ___  #
+#   \__ \ / /______ / /|_/ //__  \ / __// _ \ #
+#  ___/ // //_____// /  / // _   // /_ /  __/ #
+# /____//_/       /_/  /_/ \__,_/ \__/ \___/  #
+#                                             #
+###############################################
+ ST-Mate v1.1.0 (c)
+ Developed by: Alexander Kondratyev
+ GitHub: www.github.com/AlexKondratyev/ST-Mate
+ System: STM32F103C8 | 64kB Flash | 20kB RAM
+ Engine: micro-Max v4.8 by H.G. Muller
+###############################################
+
+New game start
+1. e4
+1. e5
+2. Bc4
+2. Bc5
+3. Qf3
+3. Nc6
+4. Qxf7#
+
+[Event "Casual Game"]
+[Site "Iserlohn, NRW GER"]
+[Date "2026.12.03"]
+[Round "1"]
+[White "player1"]
+[Black "player2"]
+[Result "1-0"]
+
+1. e4 e5 2. Bc4 Bc5 3. Qf3 Nc6 4. Qxf7# 1-0
+
+\end{lstlisting}
     \caption{Лог сообщений по Bluetooth}
     \label{fig:log}
 \end{figure}
