@@ -171,11 +171,11 @@ void Interactor::runPvsC()
 				switch (mode) {
 					case PLAYER_WHITE:
 						e = new ChessEngine(BLACK, seed);
-						e->setDate(datetime.tm_year, datetime.tm_mon, datetime.tm_mday);
+						e->setDate(datetime.tm_year + 1900, datetime.tm_mon + 1, datetime.tm_mday);
 						break;
 					case PLAYER_BLACK:
 						e = new ChessEngine(WHITE, seed);
-						e->setDate(datetime.tm_year, datetime.tm_mon, datetime.tm_mday);
+						e->setDate(datetime.tm_year + 1900, datetime.tm_mon + 1, datetime.tm_mday);
 						eMove = e->getMove();
 						break;
 					default:

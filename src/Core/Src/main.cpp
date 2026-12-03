@@ -176,7 +176,7 @@ static void printBanner(float cpuV, bool flashOk, const struct tm& dt,
            (cpuV > 1.71f && cpuV < 3.6f) ? "OK" : "ERROR");
     printf("Flash state: %s\n", flashOk ? "OK" : "ERROR");
     printf("DateTime: %02d.%02d.%d %02d:%02d:%02d\n",
-           dt.tm_mday, dt.tm_mon, dt.tm_year,
+           dt.tm_mday, dt.tm_mon + 1, dt.tm_year + 1900,
            dt.tm_hour, dt.tm_min, dt.tm_sec);
     printf("Mode: %s\n", modeStr[mode]);
     printf("RNG: %s. seed: %u\n", prng ? "ON" : "OFF", seed);
@@ -220,6 +220,10 @@ class MainListener : public Listener
         const char* value = msg.c_str() + 5; // skip "SEED:"
         int num = 0;
         if (sscanf(value, "%d", &num) == 1) {
+            if (num < 0) {
+                printf("Seed must be non-negative\n");
+                return;
+            }
             state.seed = (unsigned int)num;
             printf("Seed set: %u\n", state.seed);
             return;
@@ -261,8 +265,9 @@ class MainListener : public Listener
 
             // Keep the software copy in sync: it is passed to the engine
             // via Interactor::setDateTime() and used in the PGN header.
-            state.datetime.tm_year = year + 2000;
-            state.datetime.tm_mon  = month;
+            // struct tm uses years since 1900 and months 0-11.
+            state.datetime.tm_year = year + 2000 - 1900;
+            state.datetime.tm_mon  = month - 1;
             state.datetime.tm_mday = date;
             state.datetime.tm_hour = hours;
             state.datetime.tm_min  = minutes;
@@ -390,8 +395,9 @@ int main(void)
   // Read initial time from RTC
   {
       RTC_UNIT dtRTC = rtc_GetTime();
-      state.datetime.tm_year = dtRTC.year + 2000;
-      state.datetime.tm_mon  = dtRTC.month;
+      // struct tm uses years since 1900 and months 0-11.
+      state.datetime.tm_year = dtRTC.year + 2000 - 1900;
+      state.datetime.tm_mon  = dtRTC.month - 1;
       state.datetime.tm_mday = dtRTC.date;
       state.datetime.tm_hour = dtRTC.hours;
       state.datetime.tm_min  = dtRTC.minutes;

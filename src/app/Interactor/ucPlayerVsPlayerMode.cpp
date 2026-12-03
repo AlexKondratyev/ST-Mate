@@ -88,7 +88,7 @@ void Interactor::runPvsP()
 			if (e == nullptr)
 			{
 				e = new ChessEngine(PVP, seed);
-				e->setDate(datetime.tm_year, datetime.tm_mon, datetime.tm_mday);
+				e->setDate(datetime.tm_year + 1900, datetime.tm_mon + 1, datetime.tm_mday);
 			}
 
 			checkActiveGame();

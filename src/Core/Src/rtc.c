@@ -36,9 +36,6 @@ void MX_RTC_Init(void)
 
   /* USER CODE END RTC_Init 0 */
 
-  RTC_TimeTypeDef sTime = {0};
-  RTC_DateTypeDef DateToUpdate = {0};
-
   /* USER CODE BEGIN RTC_Init 1 */
 
   /* USER CODE END RTC_Init 1 */
@@ -59,9 +56,12 @@ void MX_RTC_Init(void)
   RTC_UNIT dtRTC = rtc_GetTime();
 
   int date, month, year, hours,  minutes, seconds;
-  sscanf((const char*)completeDate, "%2d.%2d.%2d %2d:%2d:%2d",
+  if (sscanf((const char*)completeDate, "%2d.%2d.%2d %2d:%2d:%2d",
 		  &date, &month, &year,
-		  &hours, &minutes ,&seconds);
+		  &hours, &minutes ,&seconds) != 6)
+  {
+	  return; // malformed build timestamp: keep the current RTC value
+  }
   RTC_UNIT dtBuild =  {year, month,date,hours, minutes, seconds};
 
   uint32_t tsBuild = TS_GetSeconds(
@@ -80,7 +80,10 @@ void MX_RTC_Init(void)
 		  dtRTC.minutes,
 		  dtRTC.seconds);
 
-  tsBuild+=12;
+  // The build timestamp is captured before flashing, so allow a small
+  // correction for the time spent programming the MCU.
+  const uint32_t BUILD_TIME_CORRECTION_SECONDS = 12;
+  tsBuild += BUILD_TIME_CORRECTION_SECONDS;
   TS_GetDateTime(tsBuild,
 		  &dtBuild.year,
 		  &dtBuild.month,
@@ -94,28 +97,7 @@ void MX_RTC_Init(void)
 	  rtc_SetTime(dtBuild);
   }
 
-  return;
   /* USER CODE END Check_RTC_BKUP */
-
-  /** Initialize RTC and set the Time and Date
-  */
-  sTime.Hours = 0x0;
-  sTime.Minutes = 0x0;
-  sTime.Seconds = 0x0;
-
-  if (HAL_RTC_SetTime(&hrtc, &sTime, RTC_FORMAT_BCD) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  DateToUpdate.WeekDay = RTC_WEEKDAY_SATURDAY;
-  DateToUpdate.Month = RTC_MONTH_MARCH;
-  DateToUpdate.Date = 0x14;
-  DateToUpdate.Year = 0x26;
-
-  if (HAL_RTC_SetDate(&hrtc, &DateToUpdate, RTC_FORMAT_BCD) != HAL_OK)
-  {
-    Error_Handler();
-  }
   /* USER CODE BEGIN RTC_Init 2 */
 
   /* USER CODE END RTC_Init 2 */
