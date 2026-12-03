@@ -5,6 +5,7 @@
 \usepackage{graphicx}
 \usepackage{geometry}
 \geometry{top=2cm,bottom=2cm,left=2.5cm,right=1.5cm}
+\setlength{\emergencystretch}{2em}
 \usepackage{float}
 \usepackage{hyperref}
 \usepackage{longtable}
@@ -88,6 +89,8 @@ User Manual (this document) - contains information for users about the purpose, 
     \item Player controlling black pieces against the built-in chess engine;
 \end{itemize}
 
+In addition to these three game modes, a service (diagnostic) mode is available for checking the sensors (see section \ref{sec:service} \nameref{sec:service}).
+
 «ST-Mate» automatically recognises piece positions, highlights legal moves, provides hints, and manages the game.
 
 \subsection{Technical Specifications}
@@ -98,7 +101,7 @@ User Manual (this document) - contains information for users about the purpose, 
     \item Square size: 50×50 mm.
     \item Power connector: USB Type-C.
     \item Supply voltage: 5 V.
-    \item Maximum current consumption: 500 mA.
+    \item Typical current consumption: 350 mA (at default brightness; increases at higher brightness).
     \item Microcontroller: STM32F103C8T6.
     \item Piece position sensors: 64 Hall effect sensors SS49E.
     \item Square illumination: addressable LED strip WS2813.
@@ -127,13 +130,13 @@ The package includes:
 \end{itemize}
 
 \subsection{Connecting to a Power Source}
-Make sure the power supply (not included) meets the requirements (USB power adapter 5 V / at least 500 mA or a USB port of a computer).
+Make sure the power supply (not included) meets the requirements (USB power adapter 5 V / at least 500 mA or a USB port of a computer). For operation at maximum brightness, a 5 V / 2 A adapter is recommended.
 The USB Type-C cable (not included) must be undamaged, and the connectors must be free of dirt or deformation.\\
 For first-time use, perform the following steps with no pieces on the board:
 \begin{enumerate}
     \item Connect one end of the cable to the power source.
     \item Connect the other end (USB Type-C) to the connector on the rear panel of the ST-Mate.
-    \item After power is applied, the «ST-Mate» chessboard performs a self-test and calibration: all LEDs briefly light up, then the board enters the waiting state for the initial setup of pieces.
+    \item After power is applied, the «ST-Mate» chessboard performs a self-test. If there are no pieces on the board, it also performs calibration: all LEDs briefly light up, then the board enters the waiting state for the initial setup of pieces.
 \end{enumerate}
 
 \subsection{Functionality Check}
@@ -148,18 +151,30 @@ After connecting the power and completing the self-test, verify the following:
 If any of the above conditions are not met, perform a reset using the «RESET» button and repeat the verification procedure.
 If the problem persists, refer to section \ref{sec:troubleshooting} \nameref{sec:troubleshooting}.
 
+\subsection{Startup Messages}
+After power-on the board prints a startup banner over Bluetooth:
+\begin{itemize}
+    \item \texttt{Voltage CPU: ... OK/ERROR} - the valid range is 1.71--3.6 V;
+    \item \texttt{Flash state: OK/ERROR} - the state of the non-volatile memory;
+    \item \texttt{DateTime: dd.mm.yyyy HH:MM:SS} - the current date and time;
+    \item \texttt{Mode: ...} - \texttt{Engine black} when the player controls white, \texttt{PvP} in two-player mode, \texttt{Engine white} when the player controls black, and \texttt{Diagnostic} in service mode;
+    \item \texttt{RNG: ON/OFF. seed: ...} - the state of the RNG mode and the current seed;
+    \item the firmware version and the micro-Max engine version.
+\end{itemize}
+If \texttt{ERROR} is shown, check the power supply and contact the developer if the problem persists.
+
 
 % ========== 4 Description of Operations ==========
 \section{Description of Operations}
 \label{sec:operations}
 
 \subsection{Controls}
-On the front panel (from left to right):
+On the side panel (from left to right):
 \begin{enumerate}
     \item Logo.
     \item \textbf{«HINT»} button - when pressed, shows a suggested move for the side whose turn it is.
     \item Switch - has three positions corresponding to the game modes.
-    \item \textbf{«RNG»} button (random number generator) - activates the mode in which the engine makes random moves (useful for training).
+    \item \textbf{«RNG»} button (random number generator) - activates a mode in which the engine varies the game (useful for training).
 \end{enumerate}
 On the rear side of the board (from left to right):
 \begin{enumerate}
@@ -168,7 +183,7 @@ On the rear side of the board (from left to right):
 \end{enumerate}
 
 \subsection{Selecting the Game Mode}
-The switch is located on the front panel of the «ST-Mate» chessboard.
+The switch is located on the side panel of the «ST-Mate» chessboard.
 
 Game modes:
 \begin{itemize}
@@ -217,20 +232,20 @@ If the capture is legal, the controller confirms the move by highlighting the sq
 \textbf{Castling:} A special move consisting of moving the king two squares horizontally toward a rook of the same colour, and then moving the rook to the square adjacent to the king on the opposite side.
 Each side may castle once during the game.
 
-Castling kingside is shown in Fig. \ref{fig:kingside castling}.
+Castling kingside is shown in Fig. \ref{fig:kingside-castling}.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{kingside castling.png}
     \caption{Castling kingside}
-    \label{fig:kingside castling}
+    \label{fig:kingside-castling}
 \end{figure}
 
-Castling queenside is shown in Fig. \ref{fig:queenside castling}.
+Castling queenside is shown in Fig. \ref{fig:queenside-castling}.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{queenside castling.png}
     \caption{Castling queenside}
-    \label{fig:queenside castling}
+    \label{fig:queenside-castling}
 
 \end{figure}
 
@@ -245,12 +260,12 @@ The castling procedure includes the following steps:
 
 \textbf{En passant capture:} A special pawn capture where a pawn captures an opponent’s pawn that has just advanced two squares from its starting square. The capturing pawn moves to the square that the opponent’s pawn passed over, as if the opponent’s pawn had advanced only one square. The capture is only possible on the move immediately following the opponent’s pawn advance.
 
-The en passant capture is shown in Fig. \ref{fig:en passant}.
+The en passant capture is shown in Fig. \ref{fig:en-passant}.
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{en passant.png}
     \caption{En passant capture}
-    \label{fig:en passant}
+    \label{fig:en-passant}
 \end{figure}
 
 The en passant procedure includes the following steps:
@@ -277,11 +292,21 @@ The promotion procedure includes the following steps:
 \subsection{Using the HINT Button}
 The «HINT» button is located on the side panel of the «ST-Mate» chessboard.
 The hint does not affect the turn order and does not automatically make a move.
+The button can be disabled with the \texttt{HINTBTN:0} command; this setting is not saved and is reset on reboot.
+If the engine has already calculated a move, it is highlighted on the board; move the indicated piece. The HINT button only shows a hint and does not make the move for the engine.
 
 \subsection{Using the RNG Button}
-The «PRNG» button is located on the side panel of the «ST-Mate» chessboard.
-The RNG button is intended to enable random move generation by the controller in modes involving the chess engine.
-The RNG mode can only be activated when the board is powered on or reset.
+The «RNG» button is located on the side panel of the «ST-Mate» chessboard.
+The RNG button does not make the engine play random moves. When the board is powered on or reset with the RNG button pressed, the firmware uses hardware ADC noise as the seed, so games may differ.
+Without RNG, seed 22 is used.
+The seed can be changed with the \texttt{SEED:X} command; this resets the current game.
+
+\subsection{Service (Diagnostic) Mode}
+\label{sec:service}
+To check the sensors without starting a game, enable the service mode with the \texttt{SERVICE:1} command or by holding the HINT and RNG buttons while powering on or resetting the board.
+In this mode each square shows the raw sensor state: green for a white piece, red for a black piece, and off for an empty square.
+Game logic, hints and PGN output are disabled.
+To return to game mode, send \texttt{SERVICE:0} or reboot the board.
 
 \subsection{Reset and Restart}
 If a forced reset of the «ST-Mate» chessboard is required (e.g., in case of a freeze or to start a new game), use the «RESET» button located next to the USB Type-C connector.
@@ -292,10 +317,15 @@ After a reset, the pieces must be placed in the initial position again.
 For remote control and monitoring, the board is equipped with a Bluetooth interface.
 Connect to it using a smartphone, tablet, or computer with any terminal client (e.g., \textit{Serial Bluetooth Terminal}).
 After connection, a text-based command protocol is available.
-Commands are transmitted in UTF-8 encoding and end with the characters \texttt{\textbackslash{r}\textbackslash{n}} (carriage return and line feed).
+Commands are transmitted in UTF-8 encoding and may end with \texttt{\textbackslash n} or \texttt{\textbackslash r\textbackslash n} (carriage return and line feed).
+The maximum command length is 128 bytes; longer lines are discarded.
+Command names are case-insensitive, but parameter values after the colon are case-sensitive (for example, player names, \texttt{EVENT} and \texttt{SITE}).
+Unknown commands and invalid parameters are ignored without a response.
 
 \subsection{Connection}
 When the «ST-Mate» chessboard is powered on, it becomes available for Bluetooth connection under the name \texttt{ST-Mate}.
+On first connection, pair the board with your device. If the operating system asks for a PIN, enter the PIN configured in the Bluetooth module (the HC-06 factory default is usually 1234 or 0000).
+Then open a serial terminal and connect to the SPP service. If a UART adapter is used instead of Bluetooth, the settings are 115200 baud, 8 data bits, no parity, 1 stop bit.
 
 % ========== Troubleshooting ==========
 \section{Troubleshooting}
@@ -309,7 +339,7 @@ Table \ref{tab:errors} lists possible abnormal situations and recommended action
         \textbf{Situation} & \textbf{User Action} \\
         \hline
         The «ST-Mate» chessboard does not turn on, no backlight & 
-        Check the USB Type-C cable connection, ensure the power supply provides 5 V and at least 500 mA.
+        Check the USB Type-C cable connection, ensure the power supply provides 5 V and at least 500 mA (5 V / 2 A for maximum brightness).
         Try a different cable or USB port. \\
         \hline
         Pieces are not recognised (no reaction to movement) & 
@@ -323,7 +353,7 @@ Table \ref{tab:errors} lists possible abnormal situations and recommended action
         \hline
         Piece highlighting does not match their positions &
         Increase the sensor trigger level in settings by 5–10 units.
-        Increase the smoothing coefficient in settings by 1–2 units.
+        Increase the \texttt{ALPHA:X} value by 1–2 (this increases smoothing).
         Check the power supply for compliance with requirements.
         Reduce backlight brightness in settings. \\
         \hline
@@ -334,7 +364,7 @@ Table \ref{tab:errors} lists possible abnormal situations and recommended action
         \hline
         The engine does not make a move in modes with controller & 
         Verify the correct mode is selected and that it is the controller’s turn.
-        If the delay exceeds 10 seconds, press «HINT» to initiate a move. \\
+        The controller makes its move automatically; the «HINT» button only shows a hint and does not make the move. \\
         \hline
         Bluetooth does not work, ST-Mate not in device list &
         Ensure ST-Mate is powered on. Contact the ST-Mate developer. \\
@@ -362,17 +392,18 @@ The «ST-Mate» chessboard uses various methods to inform the user about the cur
 It is advisable to use the standard colour theme (THEME:0) for mastering, which intuitively displays legal moves and errors.
 The following examples of light indication are given for the standard theme.
 
-For the initial setup and waiting for the game to start, squares of ranks 1 and 2 from the white side and ranks 7 and 8 from the black side are lit in red, while the four central ranks are not lit.
-As soon as the pieces are placed in their correct squares, the board recognises them and turns off the backlight.
-When a piece is selected, the square it occupies starts flashing white. Legal moves for the selected piece are illuminated in white.
+During initial setup and while waiting for the game to start, the squares of ranks 1--2 on the white side and ranks 7--8 on the black side flash red if the piece is missing or incorrect; correctly placed pieces are lit green.
+The four central ranks are not lit when empty; a piece on them flashes red.
+When all pieces are placed correctly, the board recognises them and turns off the backlight.
+When a piece is selected, the square it occupies starts flashing white. Legal moves for the selected piece are illuminated in dim white.
 Once the piece is moved to a new square, the completed move is highlighted in yellow, and the turn passes to the opponent (or the controller).
 If an illegal move is attempted, the squares flash red.
 When the «HINT» button is pressed to show a recommended move, the squares involved in the suggestion are lit in blue.
 During castling, the squares where the king moves are lit white. After the king moves, the completed move is highlighted yellow.
-Then the rook move is indicated with white light; after the rook is moved, the turn passes to the opponent (or the controller).
+Then the rook and the square to which it must move are highlighted: in engine modes in blue (as a hint), in PvP mode in white. After the rook is moved, the turn passes to the opponent (or the controller).
 When delivering a check, the attacking piece flashes blue, while the king in check flashes red.
-When checkmate occurs, the attacking piece flashes green, and the mated king flashes red. The game ends.
-In a stalemate situation, the kings flash yellow. The game ends.
+When checkmate occurs, a wave animation runs across the whole board: a green wave moves from the winner, and a red wave moves from the loser. After the animation, the winner's king flashes green and the loser's king flashes red. The game ends.
+In a stalemate or any other draw (including a draw under the 50-move rule), the kings flash cyan. The game ends.
 After the game ends, any movement of a piece resets the board to waiting for the initial setup for a new game, and ranks 1–2 from white and 7–8 from black light up red again.
 
 \subsection{Text User Messages via Bluetooth}
@@ -382,6 +413,9 @@ Completed moves are output in algebraic notation (e.g., “e4” for a pawn move
 Moves that were rejected due to rule violations are accompanied by an error message (e.g., “White make invalid move e2e5”).
 At the end of the game, the result is displayed (e.g., “1-0” for white win, “0-1” for black win, “1/2-1/2” for draw).
 The PGN of the current game is also output, allowing it to be saved and analysed. Output for initialisation, start, game progress, and result in PGN format is shown in Fig. \ref{fig:log}.
+The PGN is printed automatically when the game ends. It contains the tags \texttt{Event}, \texttt{Site}, \texttt{Date}, \texttt{Round}, \texttt{White}, \texttt{Black} and \texttt{Result}; in engine modes the opponent is shown as \texttt{micro-Max 4.8}.
+The \texttt{FEN?} and \texttt{PGN?} commands return the current position or game after a game has been created; before that they reply \texttt{Game is inactive}.
+Typical service messages include \texttt{Game is inactive}, \texttt{Seed must be non-negative}, \texttt{Start calibration...}, \texttt{Calibration complete in: ... ms}, \texttt{USING DEFAULT CALIBRATION VALUES!!!} and \texttt{READ CALIBRATION VALUES ERROR (...)}.
 
 \begin{figure}[H]
     \centering
@@ -421,8 +455,8 @@ New game start
 [Site "Iserlohn, NRW GER"]
 [Date "2026.12.03"]
 [Round "1"]
-[White "player1"]
-[Black "player2"]
+[White "Player1"]
+[Black "Player2"]
 [Result "1-0"]
 
 1. e4 e5 2. Bc4 Bc5 3. Qf3 Nc6 4. Qxf7# 1-0
@@ -435,7 +469,7 @@ New game start
 
 \subsection{Sending Commands}
 After connecting to the board via Bluetooth, the user can send text commands.
-Commands are case-insensitive.
+Command names are case-insensitive; parameter values after the colon preserve their case.
 Supported queries and commands are listed in \nameref{sec:protocol}, and also when sending the command HELP\textbackslash{r}\textbackslash{n}, a help message with all available commands is displayed.
 
 \subsection{Usage Examples}
@@ -473,12 +507,20 @@ There are two ways to perform forced calibration:
     \item Via the terminal command \texttt{CALIBRATE\textbackslash{r}\textbackslash{n}} over Bluetooth.
 \end{enumerate}
 
+Holding the HINT and RNG buttons together at power-on enters service (diagnostic) mode instead of calibration.
+
 To perform forced calibration:
 \begin{itemize}
     \item Remove all pieces from the board.
     \item Use one of the methods to start calibration.
-    \item Wait for the process to finish (about 5 seconds).
+    \item Wait for the \texttt{Calibration complete in: ... ms} message (usually about 5 seconds).
 \end{itemize}
+
+\subsection{Saved Settings}
+Calibration values, \texttt{TRIGLV}, \texttt{ALPHA}, \texttt{BRIGHT}, \texttt{THEME}, \texttt{EVENT}, \texttt{SITE}, \texttt{ROUND}, \texttt{WHITE} and \texttt{BLACK} are stored in non-volatile memory and survive a reset or power cycle.
+\texttt{HINTBTN}, \texttt{SEED} and the RNG state are kept only in RAM and are reset on reboot.
+
+Default settings: \texttt{EVENT} - Casual Game, \texttt{SITE} - Iserlohn, NRW GER, \texttt{ROUND} - 1, \texttt{BRIGHT} - 20, \texttt{THEME} - 0, \texttt{TRIGLV} - 40, \texttt{ALPHA} - 1/10.
 
 \subsection{Storage and Transportation}
 Store the «ST-Mate» chessboard in a dry, clean place at a temperature between +5 and +30 °C.
@@ -540,37 +582,37 @@ All questions regarding operation, configuration, and modification of the «ST-M
 \endfoot
 \multicolumn{2}{|c|}{\textbf{Service Commands}} \\ \hline
 \texttt{REBOOT} & Reboot the device (analogous to pressing the «RESET» button). \\ \hline
-\texttt{SERVICE:X} & Enable/disable service mode. X=0 - disabled, X=1 - enabled. \\ \hline
-\texttt{VOLT?} & Request processor supply voltage (returns value in millivolts). \\ \hline
+\texttt{SERVICE:X} & Enable/disable service mode. X=0 - disabled, X=1 - enabled (diagnostic LED display; not saved). \\ \hline
+\texttt{VOLT?} & Request processor supply voltage; the response is in volts, e.g. \texttt{CPU Voltage: 3.278 V}. \\ \hline
 \texttt{CALIBRATE} & Start sensor calibration (board must be empty). \\ \hline
-\texttt{TABLE?} & Request current sensor readings (returns 64 values). \\ \hline
-\texttt{LOADTABLE} & Load calibration table from memory (returns 64 values). \\ \hline
-\texttt{TRIGLV?} & Request current trigger level of sensors (default 40). \\ \hline
-\texttt{TRIGLV:X} & Set sensor trigger level (X is an integer depending on calibration). \\ \hline
-\texttt{ALPHA?} & Request current exponential smoothing coefficient (default 10). \\ \hline
-\texttt{ALPHA:X} & Set exponential smoothing coefficient (X is an integer). \\ \hline
+\texttt{TABLE?} & Print the current calibration table (64 values). \\ \hline
+\texttt{LOADTABLE} & Reload the calibration table from flash and print it. \\ \hline
+\texttt{TRIGLV?} & Request current sensor trigger level (default 40). \\ \hline
+\texttt{TRIGLV:X} & Set sensor trigger level (X is a non-negative integer; saved in flash). \\ \hline
+\texttt{ALPHA?} & Request the smoothing denominator (default \texttt{Alpha:1/10}). \\ \hline
+\texttt{ALPHA:X} & Set the smoothing denominator: alpha = 1/X, X > 0. Larger X means stronger smoothing. \\ \hline
 \multicolumn{2}{|c|}{\textbf{User Commands}} \\ \hline
 \texttt{HELP} & Request list of available commands. \\ \hline
 \texttt{EVENT?} & Request tournament or match name. \\ \hline
-\texttt{EVENT:X} & Set tournament or match name (e.g., EVENT:Casual Game). \\ \hline
+\texttt{EVENT:X} & Set tournament or match name (up to 31 characters; saved in flash). \\ \hline
 \texttt{SITE?} & Request venue. \\ \hline
-\texttt{SITE:X} & Set venue (e.g., SITE:Moscow). \\ \hline
-\texttt{TIME?} & Request current time. \\ \hline
-\texttt{TIME:X} & Set current time (X is a string in the format dd.mm.yy HH:MM:SS). \\ \hline
+\texttt{SITE:X} & Set venue (up to 31 characters; saved in flash). \\ \hline
+\texttt{TIME?} & Request current time; response \texttt{Time: dd.mm.yy HH:MM:SS}. \\ \hline
+\texttt{TIME:X} & Set current time in the format dd.mm.yy HH:MM:SS (two-digit year, 20xx; invalid input is ignored). \\ \hline
 \texttt{ROUND?} & Request round number. \\ \hline
-\texttt{ROUND:X} & Set round number (e.g., ROUND:1). \\ \hline
+\texttt{ROUND:X} & Set round number (e.g., ROUND:1; saved in flash). \\ \hline
 \texttt{WHITE?} & Request name of the player playing white. \\ \hline
-\texttt{WHITE:X} & Set name of the player playing white (e.g., WHITE:Alice). \\ \hline
+\texttt{WHITE:X} & Set name of the player playing white (up to 31 characters; saved in flash). \\ \hline
 \texttt{BLACK?} & Request name of the player playing black. \\ \hline
-\texttt{BLACK:X} & Set name of the player playing black (e.g., BLACK:Bob). \\ \hline
-\texttt{FEN?} & Request current position in FEN format. \\ \hline
-\texttt{PGN?} & Request current game in PGN format. \\ \hline
-\texttt{SEED?} & Request current seed for the random number generator. \\ \hline
-\texttt{SEED:X} & Set seed for the random number generator (X is an integer or string). \\ \hline
-\texttt{BRIGHT?} & Request current backlight brightness level. \\ \hline
-\texttt{BRIGHT:X} & Set backlight brightness (0–100). Example:\texttt{BRIGHT:50}. \\ \hline
-\texttt{THEME:X} & Set colour theme (0–11). List of themes is given in \nameref{sec:themes}. \\ \hline
-\texttt{HINTBTN:X} & Enable/disable the HINT button. X=0 - button inactive, X=1 - active. \\ \hline
+\texttt{BLACK:X} & Set name of the player playing black (up to 31 characters; saved in flash). \\ \hline
+\texttt{FEN?} & Request current position in FEN; returns \texttt{Game is inactive} before the first game. \\ \hline
+\texttt{PGN?} & Request current game in PGN; returns \texttt{Game is inactive} before the first game. \\ \hline
+\texttt{SEED?} & Request current seed; response \texttt{Seed: N}. \\ \hline
+\texttt{SEED:X} & Set seed (non-negative integer or string; a string is hashed). Changing the seed resets the game. \\ \hline
+\texttt{BRIGHT?} & Request current backlight brightness; response \texttt{Brightness:N}. \\ \hline
+\texttt{BRIGHT:X} & Set backlight brightness (0--100, default 20; saved in flash). Example: \texttt{BRIGHT:50}. \\ \hline
+\texttt{THEME:X} & Set colour theme (0--11, default 0; saved in flash). List of themes is given in \nameref{sec:themes}. \\ \hline
+\texttt{HINTBTN:X} & Enable/disable the HINT button. X=0 - inactive, X=1 - active. Not saved; reset on reboot. \\ \hline
 \end{longtable}
 
 \clearpage
@@ -597,6 +639,8 @@ All questions regarding operation, configuration, and modification of the «ST-M
 \hline
 \end{tabular}
 \end{center}
+
+All themes change only the colours; the meaning of the indication remains the same. The selected theme is applied immediately and saved in non-volatile memory.
 
 \clearpage
 \section*{Appendix C. Source Code of the micro-Max Engine}
