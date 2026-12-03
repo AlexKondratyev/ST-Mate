@@ -399,7 +399,11 @@ void ChessEngine::setMove(const std::string& move)
 {
     if (move.size() < 4)
         return;
-    memcpy(c, move.data(), move.length());
+    size_t len = move.size();
+    if (len > sizeof(c) - 1)
+        len = sizeof(c) - 1;
+    memcpy(c, move.data(), len);
+    c[len] = '\0';
     loop();
 }
 

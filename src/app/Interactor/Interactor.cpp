@@ -7,6 +7,7 @@
 
 #include "Interactor.h"
 #include <memory.h>
+#include <string.h>
 #include "../Entities/Converter.h"
 
 struct SettingsPGN settingsPGN = {
@@ -348,18 +349,53 @@ void Interactor::setFields(Fields &fields)
 	output->setFields(*this->fields);
 }
 
+static void ensureCString(char* str, size_t size)
+{
+	if (memchr(str, '\0', size) == nullptr)
+		str[size - 1] = '\0';
+}
+
 void Interactor::savePlaySettings()
 {
 	if (flash != nullptr && flash->isInit())
 	{
+		settingsPGN.crc = crc32((uint8_t*)&settingsPGN,
+								sizeof(SettingsPGN) - sizeof(uint32_t));
 		flash->write(4096, (uint8_t*)&settingsPGN, sizeof(SettingsPGN));
 	}
 }
 
 void Interactor::loadPlaySettings()
 {
-	if (flash != nullptr && flash->isInit())
+	if (flash == nullptr || !flash->isInit())
+		return;
+
+	bool loaded = false;
+	for (uint8_t attempt = 0; attempt < 3 && !loaded; ++attempt)
 	{
-		flash->read(4096, (uint8_t*)&settingsPGN, sizeof(SettingsPGN));
+		if (!flash->read(4096, (uint8_t*)&settingsPGN, sizeof(SettingsPGN)))
+		{
+			printf("READ PGN SETTINGS ERROR (READ FAIL)!!!\n");
+			continue;
+		}
+
+		uint32_t crc = crc32((uint8_t*)&settingsPGN,
+							 sizeof(SettingsPGN) - sizeof(uint32_t));
+		if (crc == settingsPGN.crc)
+			loaded = true;
+		else
+			printf("READ PGN SETTINGS ERROR (CRC FAIL)!!!\n");
 	}
+
+	if (!loaded)
+	{
+		settingsPGN = SettingsPGN();
+		printf("USING DEFAULT PGN SETTINGS!!!\n");
+		return;
+	}
+
+	ensureCString(settingsPGN.event, sizeof(settingsPGN.event));
+	ensureCString(settingsPGN.site, sizeof(settingsPGN.site));
+	ensureCString(settingsPGN.white, sizeof(settingsPGN.white));
+	ensureCString(settingsPGN.black, sizeof(settingsPGN.black));
 }

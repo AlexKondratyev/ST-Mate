@@ -20,7 +20,6 @@ private:
     std::string round;      // Round number
     std::string white;      // White player name
     std::string black;      // Black player name
-    std::string result;     // Result ("1-0", "0-1", "1/2-1/2", "*")
     std::string fen;       // FEN
 
     // Game moves
@@ -33,7 +32,7 @@ private:
     // Helper functions
     std::string formatTag(const std::string& name, const std::string& value);
     std::string formatMoves();
-    std::string resultToString(GameResult res);
+    std::string resultToString(GameResult res) const;
 
 public:
     // Constructors
@@ -67,7 +66,7 @@ public:
     void clear();
 
     // Getters
-    std::string getResult() const { return result; }
+    std::string getResult() const { return resultToString(gameResult); }
     GameResult getResultEnum() const { return gameResult; }
     const std::vector<std::string>& getMoves() const { return moves; }
 };

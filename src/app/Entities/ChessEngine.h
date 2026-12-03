@@ -9,6 +9,7 @@
 #define CHESSENGINE_H_
 
 #include <string>
+#include <stdint.h>
 #include "ChessEngineInterface.h"
 #include "ChessPGN.h"
 
@@ -19,6 +20,7 @@ extern struct SettingsPGN {
     short	round		= 1;
     char	white[32]	= "Player 1";
     char	black[32]	= "Player 2";
+    uint32_t crc = 0;
 } settingsPGN;
 #pragma pack(pop)
 

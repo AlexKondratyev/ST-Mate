@@ -156,7 +156,18 @@ void FieldDriver::readState()
 	selector = 0;
 	setChannel(selector);
 	HAL_ADC_Start_DMA(&hadc1, (uint32_t*)adcValue, CHANNEL_NUM+1);
-	while(selector <= 15) { __NOP(); }; //TODO add timeout
+	uint32_t start = HAL_GetTick();
+	while (selector <= 15)
+	{
+		__NOP();
+		if (HAL_GetTick() - start > 20) // never block the main loop forever
+		{
+			HAL_ADC_Stop_DMA(&hadc1);
+			selector = 0;
+			setChannel(selector);
+			break;
+		}
+	}
 }
 
 const Fields* FieldDriver::getFilds() const

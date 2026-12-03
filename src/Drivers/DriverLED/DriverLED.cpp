@@ -267,7 +267,16 @@ void DriverLED::refresh()
 
 	TIM4->SR &= ~TIM_SR_UIF; // clear UIF flag
 	TIM4->DIER |= TIM_DIER_UIE; //enable interupt flag to be generated to start transmission
-	while (pos < LED_COUNT*sizeof(RGB)) { __NOP(); } // wait end of update
+	uint32_t start = HAL_GetTick();
+	while (pos < LED_COUNT*sizeof(RGB))
+	{
+		__NOP();
+		if (HAL_GetTick() - start > 20) // never block the main loop forever
+		{
+			TIM4->DIER &= ~TIM_DIER_UIE;
+			break;
+		}
+	}
 }
 
 extern "C"

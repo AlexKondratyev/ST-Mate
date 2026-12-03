@@ -115,7 +115,11 @@ void Interactor::figureMovePvsC(const std::string& position, int index, bool isS
 			rockMovebyCasteling.clear();
 			inHand.clear();
 			output->clearAllHighlights();
-			eMove = e->getMove();
+			// The engine replied while the player was moving the rook; pick
+			// that stored move up now so it is not lost.
+			if (e->isGameActive())
+				eMove = e->getMove();
+			checkActiveGame();
 			return;
 		}
         std::string move = inHand + position;
@@ -123,16 +127,8 @@ void Interactor::figureMovePvsC(const std::string& position, int index, bool isS
 
         if (e->getIsLastMoveValid()) {
             output->setLastMove(Converter::convert(inHand), index);
-			if (e->isCastlingMove(move, rockMovebyCasteling))
-			{
-				castelingInProgress = true;
-			    std::string from = rockMovebyCasteling.substr(0, 2);
-			    std::string to = rockMovebyCasteling.substr(2, 2);
-				output->setActiveFigure(Converter::convert(from));
-				output->addAvailableMove(Converter::convert(to));
-			}
 
-            // Player castling check
+            // Player castling: the rook still has to be moved by hand.
             if (e->isCastlingMove(move, rockMovebyCasteling)) {
                 castelingInProgress = true;
                 output->setHelpMove(Converter::convert(rockMovebyCasteling.substr(0, 2)),

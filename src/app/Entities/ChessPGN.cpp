@@ -17,7 +17,7 @@ std::string ChessPGN::formatTag(const std::string& name, const std::string& valu
     return "[" + name + " \"" + value + "\"]\n";
 }
 
-std::string ChessPGN::resultToString(GameResult res) {
+std::string ChessPGN::resultToString(GameResult res) const {
     switch(res) {
     case GameResult::WHITE_WINS: return "1-0";
     case GameResult::BLACK_WINS: return "0-1";
