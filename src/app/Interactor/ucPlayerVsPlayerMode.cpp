@@ -73,7 +73,7 @@ void Interactor::figureMovePvsP(const std::string& position, int index, bool isS
 			output->setCheck(Converter::convert(check.substr(0,2)),
 									Converter::convert(check.substr(2,2)));
 		inHand.clear();
-		if (sideTurn == WHITE_TURN)
+		if (sideTurn == WHITE_TURN) // check must hire
 			sideTurn = BLACK_TURN;
 		else
 			sideTurn = WHITE_TURN;

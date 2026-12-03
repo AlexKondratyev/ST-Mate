@@ -22,8 +22,6 @@ FlashDriver::FlashDriver(SPI_HandleTypeDef* spi, GPIO_TypeDef* csPort, uint16_t 
     : spi_(spi), csPort_(csPort), csPin_(csPin)
 {
 	init();
-	// ID check. Should not be -1
-	id = readID();
 }
 
 FlashDriver::~FlashDriver() {
@@ -74,16 +72,10 @@ void FlashDriver::waitForReady() {
 }
 
 bool FlashDriver::init() {
-    // Setting up the CS pin as output
-    GPIO_InitTypeDef gpioInit;
-    gpioInit.Pin = csPin_;
-    gpioInit.Mode = GPIO_MODE_OUTPUT_PP;
-    gpioInit.Speed = GPIO_SPEED_FREQ_HIGH;
-    HAL_GPIO_Init(csPort_, &gpioInit);
     csHigh();
-
-    // ID check (optional)
-    uint32_t id = readID();
+    // Read the ID once and keep it in the member: isInit() uses it later.
+    // The CS pin is configured by MX_GPIO_Init(), so no HAL_GPIO_Init here.
+    id = readID();
     // For N25Q032 expected ID: 0x20 0xBA 0x18 (may differ)
     // If ID is invalid, you can return false.
     // In this example, we consider any value other than 0xFFFFFF as success.

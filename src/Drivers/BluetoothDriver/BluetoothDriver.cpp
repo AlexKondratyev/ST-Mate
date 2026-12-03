@@ -63,9 +63,9 @@ void BluetoothDriver::init()
 
 bool BluetoothDriver::sendData(const std::string &data)
 {
-    if (data.empty()) return false;
-
-    return HAL_UART_Transmit(_huart, (const uint8_t*)data.data(), data.size(), 100) == HAL_OK;
+    if (data.empty() || data.size() > 0xFFFFu) return false;
+    return HAL_UART_Transmit(_huart, (const uint8_t*)data.data(),
+                             (uint16_t)data.size(), 100) == HAL_OK;
 }
 
 bool BluetoothDriver::isDataAvailable()

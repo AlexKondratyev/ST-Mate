@@ -23,8 +23,8 @@
 #define TRESET 300
 
 
-uint16_t pos;
-uint8_t mask = 0B10000000;
+volatile uint16_t pos;
+volatile uint8_t mask = 0B10000000;
 uint8_t lastbit;
 
 long double period;
@@ -108,7 +108,7 @@ void DriverLED::animationPowerOn()
 
 void DriverLED::animationCheckmate(uint8_t winningSide)
 {
-    const int steps = 30;           // Количество шагов анимации
+    const int steps = 50;           // Количество шагов анимации
     const int delayMs = 50;         // Задержка между шагами
 
     // Определяем направление волн
@@ -195,12 +195,7 @@ void DriverLED::animationCheckmate(uint8_t winningSide)
     for (int row = 0; row < 8; row++) {
         for (int col = 0; col < 8; col++) {
             int ledIndex = row * 8 + (7 - col);
-            if (whiteWins) {
-                // Белые выиграли - вся доска зелёная
-                setPixel(ledIndex, 0, 80, 0);
-            } else {
-                setPixel(ledIndex, 0, 80, 0);
-            }
+            setPixel(ledIndex, 0, 80, 0);
         }
     }
     refresh();
@@ -257,6 +252,8 @@ void DriverLED::fill(uint8_t r, uint8_t g, uint8_t b)
 
 void DriverLED::setPixel(uint16_t diodeId, uint8_t r, uint8_t g, uint8_t b)
 {
+	if (diodeId >= LED_COUNT) return;
+
 	colorsArray[diodeId].red = r * this->brightness / 200;
 	colorsArray[diodeId].green = g * this->brightness / 200;
 	colorsArray[diodeId].bule = b * this->brightness / 200;

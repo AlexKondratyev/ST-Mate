@@ -12,6 +12,8 @@ void ChessEngine::setFEN(const std::string &fen)
     if (fen.empty()) return;
 
     epSquare = 0;
+    fiftyMoveClock = 0;
+    moveNumber = 1;
 
     pgn->setFEN(fen);
 
@@ -31,10 +33,14 @@ void ChessEngine::setFEN(const std::string &fen)
     while (fen[i] != ' ' && fen[i] != '\0') {
         char c = fen[i++];
         if (c == '/') {
+            if (rank >= 7) break; // malformed FEN: more than 8 ranks
             rank++;
             file = 0;
         } else if (c >= '1' && c <= '8') {
             file += (c - '0');
+        } else if (file >= 8) {
+            // malformed FEN: more than 8 files in a rank
+            continue;
         } else {
             // Determine color (White = 8, Black = 16)
             int color = (c >= 'A' && c <= 'Z') ? 8 : 16;
@@ -95,6 +101,41 @@ void ChessEngine::setFEN(const std::string &fen)
             break;
         }
         i++;
+    }
+
+    // 5. En passant target square
+    while (fen[i] == ' ') i++;
+    if (fen[i] == '-') {
+        i++;
+    } else if (fen[i] >= 'a' && fen[i] <= 'h'
+               && fen[i + 1] >= '1' && fen[i + 1] <= '8') {
+        int epFile = fen[i] - 'a';
+        int epRank = 7 - (fen[i + 1] - '1');
+        epSquare = epRank * 16 + epFile;
+        i += 2;
+    }
+
+    // 6. Halfmove clock (plies since the last pawn move or capture)
+    while (fen[i] == ' ') i++;
+    if (fen[i] >= '0' && fen[i] <= '9') {
+        fiftyMoveClock = 0;
+        while (fen[i] >= '0' && fen[i] <= '9') {
+            if (fiftyMoveClock < 1000)
+                fiftyMoveClock = fiftyMoveClock * 10 + (fen[i] - '0');
+            i++;
+        }
+    }
+
+    // 7. Fullmove number (1-based, incremented after Black's move)
+    while (fen[i] == ' ') i++;
+    if (fen[i] >= '0' && fen[i] <= '9') {
+        moveNumber = 0;
+        while (fen[i] >= '0' && fen[i] <= '9') {
+            if (moveNumber < 100000)
+                moveNumber = moveNumber * 10 + (fen[i] - '0');
+            i++;
+        }
+        if (moveNumber < 1) moveNumber = 1;
     }
 }
 
@@ -162,25 +203,34 @@ const std::string ChessEngine::getFEN()
     fen += ' ';
     bool hasCastling = false;
 
-    // White: check that king and rooks have not moved (flag 32 not set)
-    if (!(b[116] & 32)) { // white king e1 (0x74)
-        if (!(b[119] & 32)) { // white rook h1 (0x77)
+    // White: the king must still be on e1 and the rook on its corner,
+    // both marked as "virgin" (flag 32 clear). Checking only the flag is
+    // not enough: an empty square reads as 0 and would look like a virgin
+    // piece, producing false castling rights for a king that has moved.
+    int whiteKing = b[116]; // e1 (0x74)
+    if ((whiteKing & 24) == 8 && (whiteKing & 7) == 4 && !(whiteKing & 32)) {
+        int rook = b[119]; // h1 (0x77)
+        if ((rook & 24) == 8 && (rook & 7) == 6 && !(rook & 32)) {
             fen += 'K';
             hasCastling = true;
         }
-        if (!(b[112] & 32)) { // white rook a1 (0x70)
+        rook = b[112]; // a1 (0x70)
+        if ((rook & 24) == 8 && (rook & 7) == 6 && !(rook & 32)) {
             fen += 'Q';
             hasCastling = true;
         }
     }
 
     // Black
-    if (!(b[4] & 32)) { // black king e8 (0x04)
-        if (!(b[7] & 32)) { // black rook h8 (0x07)
+    int blackKing = b[4]; // e8 (0x04)
+    if ((blackKing & 24) == 16 && (blackKing & 7) == 4 && !(blackKing & 32)) {
+        int rook = b[7]; // h8 (0x07)
+        if ((rook & 24) == 16 && (rook & 7) == 6 && !(rook & 32)) {
             fen += 'k';
             hasCastling = true;
         }
-        if (!(b[0] & 32)) { // black rook a8 (0x00)
+        rook = b[0]; // a8 (0x00)
+        if ((rook & 24) == 16 && (rook & 7) == 6 && !(rook & 32)) {
             fen += 'q';
             hasCastling = true;
         }
@@ -207,7 +257,7 @@ const std::string ChessEngine::getFEN()
 
     // 6. Move number (starts from 1)
     fen += ' ';
-    fen += std::to_string(moveNumber + 1);
+    fen += std::to_string(moveNumber);
 
     return fen;
 }

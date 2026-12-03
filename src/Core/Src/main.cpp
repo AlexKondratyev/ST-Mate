@@ -258,6 +258,15 @@ class MainListener : public Listener
         {
             RTC_UNIT dt = {(uint8_t)year, (uint8_t)month, (uint8_t)date, (uint8_t)hours, (uint8_t)minutes, (uint8_t)seconds};
             rtc_SetTime(dt);
+
+            // Keep the software copy in sync: it is passed to the engine
+            // via Interactor::setDateTime() and used in the PGN header.
+            state.datetime.tm_year = year + 2000;
+            state.datetime.tm_mon  = month;
+            state.datetime.tm_mday = date;
+            state.datetime.tm_hour = hours;
+            state.datetime.tm_min  = minutes;
+            state.datetime.tm_sec  = seconds;
             state.needSetTime = true;
             printf("Time set: %02d.%02d.%02d %02d:%02d:%02d\n",
                    dt.date, dt.month, dt.year,
@@ -284,8 +293,12 @@ public:
 // Main loop functions
 // ============================================================
 
-static void runDiagnosticMode(FieldDriver& fieldDriver, DriverLED& led, Fields& fields)
+static void runDiagnosticMode(FieldDriver& fieldDriver,
+								DriverLED& led,
+								Fields& fields,
+								BluetoothDriver&  bluetooth)
 {
+	bluetooth.run();
     fieldDriver.run();
     for (int i = 0; i < 64; i++) {
         switch (fields.getField(i)) {
@@ -426,7 +439,7 @@ int main(void)
           reboot();
 
       if (state.diagnosticMode)
-          runDiagnosticMode(fieldDriver, led, fields);
+          runDiagnosticMode(fieldDriver, led, fields, bluetooth);
       else
           runGameMode(bluetooth, fieldDriver, interactor, presenter, led);
 	  /* USER CODE END WHILE */
@@ -495,12 +508,13 @@ int _write(int file, char *ptr, int len)
   (void)file;
   int DataIdx;
 
-  HAL_UART_Transmit(&huart1, (const uint8_t*)ptr, len, 100);
+  HAL_StatusTypeDef status =
+      HAL_UART_Transmit(&huart1, (const uint8_t*)ptr, (uint16_t)len, 100);
   for (DataIdx = 0; DataIdx < len; DataIdx++)
   {
     ITM_SendChar(*ptr++);
   }
-  return len;
+  return (status == HAL_OK) ? len : -1;
 }
 }
 /* USER CODE END 4 */

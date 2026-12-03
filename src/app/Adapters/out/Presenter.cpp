@@ -13,7 +13,7 @@ Presenter::Presenter(FieldHighlightInterface* highlight,
                      FlashDriverInterface*    flash)
     : highlight(highlight), flash(flash)
 {
-    if (flash->isInit())
+    if (flash != nullptr && flash->isInit())
         flash->read(300, reinterpret_cast<uint8_t*>(&curThemeId), sizeof(curThemeId));
     loadTheme(curThemeId);
     clearAllHighlights();
@@ -149,7 +149,7 @@ void Presenter::message(const std::string& message)
     {
         curThemeId = param;
         loadTheme(curThemeId);
-        if (flash->isInit())
+        if (flash != nullptr && flash->isInit())
             flash->write(300, reinterpret_cast<uint8_t*>(&curThemeId), sizeof(curThemeId));
         printf("Theme set:%d\n", curThemeId);
     }

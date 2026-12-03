@@ -350,7 +350,7 @@ void Interactor::setFields(Fields &fields)
 
 void Interactor::savePlaySettings()
 {
-	if(flash->isInit())
+	if (flash != nullptr && flash->isInit())
 	{
 		flash->write(4096, (uint8_t*)&settingsPGN, sizeof(SettingsPGN));
 	}
@@ -358,7 +358,7 @@ void Interactor::savePlaySettings()
 
 void Interactor::loadPlaySettings()
 {
-	if(flash->isInit())
+	if (flash != nullptr && flash->isInit())
 	{
 		flash->read(4096, (uint8_t*)&settingsPGN, sizeof(SettingsPGN));
 	}

@@ -7,6 +7,7 @@
 
 #include "FieldDriver.h"
 
+#include <algorithm>
 #include <memory.h>
 #include "stm32f1xx_hal.h"
 #include "adc.h"
@@ -37,7 +38,7 @@ struct FieldsSettings {
 
 uint16_t value[COUNT_ROW*COUNT_ROW] = {0};
 uint16_t filtered_values[COUNT_ROW*COUNT_ROW] = {0}; // Store current average
-uint8_t selector = 0;
+volatile uint8_t selector = 0;
 uint16_t adcValue[CHANNEL_NUM+1] = {0};
 uint16_t vRef = 3300;
 
@@ -119,18 +120,19 @@ void FieldDriver::calibration()
 	printf("Start calibration...\n");
 	uint32_t start = HAL_GetTick();
 	const int CYCLE_COUNT = 2000;
+	std::fill(fieldsSetting.calibration_value, fieldsSetting.calibration_value+64, 0);
 	for (int cycle = 0; cycle < CYCLE_COUNT; ++cycle)
 	{
 		readState();
-		for (int i = 0; i<64; i++)
+		for (int i = 0; i < 64; i++)
 		{
 			fieldsSetting.calibration_value[i] += value[i];
 		}
 	}
-	for (int i = 0; i<64; i++)
+	for (int i = 0; i < 64; i++)
 	{
 		fieldsSetting.calibration_value[i] /= CYCLE_COUNT;
-		filtered_values[i] = (float)fieldsSetting.calibration_value[i];
+		filtered_values[i] = fieldsSetting.calibration_value[i];
 	}
 	saveFieldSettings();
 
