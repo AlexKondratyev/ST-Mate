@@ -4,51 +4,112 @@
 \usepackage[english,russian]{babel}
 \usepackage{graphicx}
 \usepackage{geometry}
-\geometry{top=2cm,bottom=2cm,left=2.5cm,right=1.5cm}
-\setlength{\emergencystretch}{2em}
+\geometry{top=2.2cm,bottom=2cm,left=2.5cm,right=1.8cm,headheight=25pt}
+\usepackage[table]{xcolor}
+\definecolor{stblue}{RGB}{20,60,110}
+\definecolor{staccent}{RGB}{0,120,140}
+\definecolor{stgray}{RGB}{110,110,110}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
 \usepackage{float}
 \usepackage{hyperref}
 \usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
 \usepackage{caption}
 \usepackage{listings}
-\usepackage{xcolor}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em plus 0.1em}
+
 \hypersetup{
     colorlinks=true,
-    linkcolor=black,
-    urlcolor=blue
+    linkcolor=stblue,
+    urlcolor=staccent,
+    citecolor=stblue
 }
+
+% --- Оформление заголовков ---
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{stblue}}
+  {\thesection}{0.6em}{}
+  [\vspace{2pt}{\color{stblue}\titlerule[0.9pt]}]
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{stblue!90!black}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .5ex minus .2ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .4ex minus .2ex}{0.8ex}
+
+% --- Колонтитулы ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{stgray}{ST-Mate \textperiodcentered{} Руководство пользователя}}
+\fancyhead[R]{\small\textcolor{stgray}{\rightmark}}
+\fancyfoot[C]{\small\textcolor{stgray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{stblue!50}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\textcolor{stgray}{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Списки, подписи, таблицы ---
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\captionsetup{font=small,labelfont={bf,color=stblue},justification=centering}
+\arrayrulecolor{stblue!35}
+\renewcommand{\arraystretch}{1.15}
 
 \lstset{
     language=C,
     basicstyle=\ttfamily\fontsize{9pt}{8pt}\selectfont,
-    keywordstyle=\color{blue},
-    commentstyle=\color{green!60!black},
-    stringstyle=\color{red},
+    keywordstyle=\color{stblue},
+    commentstyle=\color{green!45!black},
+    stringstyle=\color{red!70!black},
     numbers=left,
+    numberstyle=\tiny\color{stgray},
     frame=single,
-    breaklines=true
+    framerule=0.4pt,
+    rulecolor=\color{stblue!30},
+    backgroundcolor=\color{stblue!3},
+    xleftmargin=1em,
+    xrightmargin=1em,
+    breaklines=true,
+    showstringspaces=false
 }
 
 \begin{document}
 
 \begin{titlepage}
+    \thispagestyle{empty}
     \centering
-    {\large \textbf{Электронная шахматная доска}}\\[0.5cm]
-    {\large \textbf{«ST-Mate»}}\\[2cm]
-    {\Large \textbf{РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ}}\\[1cm]
-    {\large \textbf{Версия 1.1.0}}\\[3cm]
+    \vspace*{0.8cm}
+    {\color{stblue}\rule{\textwidth}{2pt}}\\[0.35cm]
+    {\large\bfseries Электронная шахматная доска}\\[0.25cm]
+    {\Huge\bfseries «ST-Mate»}\\[0.9cm]
+    {\color{stblue}\rule{0.35\textwidth}{0.8pt}}\\[1.1cm]
     \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.6\textwidth]{logo.png}
-    \end{figure}
+        \centering
+        \includegraphics[width=0.58\textwidth]{logo.png}
+    \end{figure}\vspace{0.8cm}
+    {\LARGE\bfseries РУКОВОДСТВО ПОЛЬЗОВАТЕЛЯ}\\[0.45cm]
+    {\large Версия 1.1.0}\\[1.5cm]
     \vfill
-    \begin{flushright}
-        \textit{Разработал: А.Н. Кондратьев}\\
-    \end{flushright}
-    {\large \today}
+    {\color{stblue}\rule{\textwidth}{0.6pt}}\\[0.35cm]
+    \begin{minipage}{0.48\textwidth}
+        \raggedright\textit{Разработал:}\\
+        А.Н. Кондратьев
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedleft\textit{\today}
+    \end{minipage}\\[0.2cm]
 \end{titlepage}
 
 \tableofcontents
+\thispagestyle{plain}
 
 \newpage
 
@@ -337,7 +398,7 @@ Seed можно изменить командой \texttt{SEED:X}; при это
     \centering
     \begin{tabular}{|p{0.3\textwidth}|p{0.6\textwidth}|}
         \hline
-        \textbf{Ситуация} & \textbf{Действия пользователя} \\
+        \rowcolor{stblue!8}\textbf{Ситуация} & \textbf{Действия пользователя} \\
         \hline
         Шахматная доска «ST-Mate» не включается, подсветка отсутствует & 
         Проверить подключение кабеля USB Type-C, убедиться, что источник питания обеспечивает напряжение 5 В и ток не менее 500 мА (для максимальной яркости - 5 В / 2 А).
@@ -469,7 +530,7 @@ New game start
 \subsection{Отправка команд}
 После подключения к доске по Bluetooth пользователь может отправлять текстовые команды. 
 Имена команд не чувствительны к регистру; значения параметров после двоеточия сохраняют регистр.
-Поддерживаемые запросы и команды представлены в \nameref{sec:protocol}, 
+Поддерживаемые запросы и команды представлены в Приложении А, 
 а также при отправке команды HELP\textbackslash{r}\textbackslash{n} выводится справка по всем доступным командам.
 
 \subsection{Примеры использования}
@@ -570,7 +631,8 @@ Trigger level:40\r\n
 \label{sec:protocol}
 
 \renewcommand{\arraystretch}{0.95}
-\begin{longtable}{|p{0.15\textwidth}|p{0.80\textwidth}|}
+\small
+\begin{longtable}{|p{0.15\textwidth}|p{0.79\textwidth}|}
 \hline
 \textbf{Команда} & \textbf{Описание} \\ \hline
 \endfirsthead
@@ -610,10 +672,11 @@ Trigger level:40\r\n
 \texttt{SEED:X} & Установка зерна (неотрицательное целое или строка; строка хешируется). Смена зерна сбрасывает партию. \\ \hline
 \texttt{BRIGHT?} & Запрос текущей яркости подсветки; ответ \texttt{Brightness:N}. \\ \hline
 \texttt{BRIGHT:X} & Установка яркости подсветки (0--100, по умолчанию 20; сохраняется в flash). Пример: \texttt{BRIGHT:50}. \\ \hline
-\texttt{THEME:X} & Установка цветовой темы (0--11, по умолчанию 0; сохраняется в flash). Перечень тем приведён в \nameref{sec:themes}. \\ \hline
+\texttt{THEME:X} & Установка цветовой темы (0--11, по умолчанию 0; сохраняется в flash). Перечень тем приведён в Приложении Б. \\ \hline
 \texttt{HINTBTN:X} & Включение/выключение кнопки подсказки. X=0 - неактивна, X=1 - активна. Не сохраняется; сбрасывается при перезагрузке. \\ \hline
 \end{longtable}
-\renewcommand{\arraystretch}{1}
+\normalsize
+\renewcommand{\arraystretch}{1.15}
 
 \clearpage
 \section*{Приложение Б. Цветовые схемы подсветки}
@@ -623,7 +686,7 @@ Trigger level:40\r\n
 \begin{center}
 \begin{tabular}{|c|l|}
 \hline
-\textbf{Код} & \textbf{Название темы} \\ \hline
+\rowcolor{stblue!8}\textbf{Код} & \textbf{Название темы} \\ \hline
     0 & Default - стандартная тема (по умолчанию) \\
     1 & Neon Night - яркие неоновые цвета \\
     2 & Forest Glade - природные зеленые и коричневые оттенки \\

@@ -4,51 +4,112 @@
 \usepackage[english]{babel}  % language changed to english
 \usepackage{graphicx}
 \usepackage{geometry}
-\geometry{top=2cm,bottom=2cm,left=2.5cm,right=1.5cm}
-\setlength{\emergencystretch}{2em}
+\geometry{top=2.2cm,bottom=2cm,left=2.5cm,right=1.8cm,headheight=25pt}
+\usepackage[table]{xcolor}
+\definecolor{stblue}{RGB}{20,60,110}
+\definecolor{staccent}{RGB}{0,120,140}
+\definecolor{stgray}{RGB}{110,110,110}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
 \usepackage{float}
 \usepackage{hyperref}
 \usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{array}
 \usepackage{caption}
 \usepackage{listings}
-\usepackage{xcolor}
+
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.45em plus 0.1em}
+
 \hypersetup{
     colorlinks=true,
-    linkcolor=black,
-    urlcolor=blue
+    linkcolor=stblue,
+    urlcolor=staccent,
+    citecolor=stblue
 }
+
+% --- Section style ---
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{stblue}}
+  {\thesection}{0.6em}{}
+  [\vspace{2pt}{\color{stblue}\titlerule[0.9pt]}]
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{stblue!90!black}}
+  {\thesubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{2.4ex plus .5ex minus .2ex}{1.2ex}
+\titlespacing*{\subsection}{0pt}{1.9ex plus .4ex minus .2ex}{0.8ex}
+
+% --- Header and footer ---
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{stgray}{ST-Mate \textperiodcentered{} User Manual}}
+\fancyhead[R]{\small\textcolor{stgray}{\rightmark}}
+\fancyfoot[C]{\small\textcolor{stgray}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{stblue!50}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}%
+  \fancyfoot[C]{\small\textcolor{stgray}{\thepage}}%
+  \renewcommand{\headrulewidth}{0pt}%
+}
+
+% --- Lists, captions, tables ---
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\captionsetup{font=small,labelfont={bf,color=stblue},justification=centering}
+\arrayrulecolor{stblue!35}
+\renewcommand{\arraystretch}{1.15}
 
 \lstset{
     language=C,
     basicstyle=\ttfamily\fontsize{9pt}{8pt}\selectfont,
-    keywordstyle=\color{blue},
-    commentstyle=\color{green!60!black},
-    stringstyle=\color{red},
+    keywordstyle=\color{stblue},
+    commentstyle=\color{green!45!black},
+    stringstyle=\color{red!70!black},
     numbers=left,
+    numberstyle=\tiny\color{stgray},
     frame=single,
-    breaklines=true
+    framerule=0.4pt,
+    rulecolor=\color{stblue!30},
+    backgroundcolor=\color{stblue!3},
+    xleftmargin=1em,
+    xrightmargin=1em,
+    breaklines=true,
+    showstringspaces=false
 }
 
 \begin{document}
 
 \begin{titlepage}
+    \thispagestyle{empty}
     \centering
-    {\large \textbf{Electronic Chessboard}}\\[0.5cm]
-    {\large \textbf{«ST-Mate»}}\\[2cm]
-    {\Large \textbf{USER MANUAL}}\\[1cm]
-    {\large \textbf{Version 1.1.0}}\\[3cm]
+    \vspace*{0.8cm}
+    {\color{stblue}\rule{\textwidth}{2pt}}\\[0.35cm]
+    {\large\bfseries Electronic Chessboard}\\[0.25cm]
+    {\Huge\bfseries «ST-Mate»}\\[0.9cm]
+    {\color{stblue}\rule{0.35\textwidth}{0.8pt}}\\[1.1cm]
     \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.6\textwidth]{logo.png}
-    \end{figure}
+        \centering
+        \includegraphics[width=0.58\textwidth]{logo.png}
+    \end{figure}\vspace{0.8cm}
+    {\LARGE\bfseries USER MANUAL}\\[0.45cm]
+    {\large Version 1.1.0}\\[1.5cm]
     \vfill
-    \begin{flushright}
-        \textit{Developed by: A.N. Kondratyev}\\
-    \end{flushright}
-    {\large \today}
+    {\color{stblue}\rule{\textwidth}{0.6pt}}\\[0.35cm]
+    \begin{minipage}{0.48\textwidth}
+        \raggedright\textit{Developed by:}\\
+        A.N. Kondratyev
+    \end{minipage}\hfill
+    \begin{minipage}{0.48\textwidth}
+        \raggedleft\textit{\today}
+    \end{minipage}\\[0.2cm]
 \end{titlepage}
 
 \tableofcontents
+\thispagestyle{plain}
 
 \newpage
 
@@ -336,7 +397,7 @@ Table \ref{tab:errors} lists possible abnormal situations and recommended action
     \centering
     \begin{tabular}{|p{0.3\textwidth}|p{0.6\textwidth}|}
         \hline
-        \textbf{Situation} & \textbf{User Action} \\
+        \rowcolor{stblue!8}\textbf{Situation} & \textbf{User Action} \\
         \hline
         The «ST-Mate» chessboard does not turn on, no backlight & 
         Check the USB Type-C cable connection, ensure the power supply provides 5 V and at least 500 mA (5 V / 2 A for maximum brightness).
@@ -470,7 +531,7 @@ New game start
 \subsection{Sending Commands}
 After connecting to the board via Bluetooth, the user can send text commands.
 Command names are case-insensitive; parameter values after the colon preserve their case.
-Supported queries and commands are listed in \nameref{sec:protocol}, and also when sending the command HELP\textbackslash{r}\textbackslash{n}, a help message with all available commands is displayed.
+Supported queries and commands are listed in Appendix A, and also when sending the command HELP\textbackslash{r}\textbackslash{n}, a help message with all available commands is displayed.
 
 \subsection{Usage Examples}
 \begin{verbatim}
@@ -571,7 +632,8 @@ All questions regarding operation, configuration, and modification of the «ST-M
 \addcontentsline{toc}{section}{Appendix A. Command Protocol}
 \label{sec:protocol}
 
-\begin{longtable}{|p{0.15\textwidth}|p{0.80\textwidth}|}
+\small
+\begin{longtable}{|p{0.15\textwidth}|p{0.79\textwidth}|}
 \hline
 \textbf{Command} & \textbf{Description} \\ \hline
 \endfirsthead
@@ -611,9 +673,10 @@ All questions regarding operation, configuration, and modification of the «ST-M
 \texttt{SEED:X} & Set seed (non-negative integer or string; a string is hashed). Changing the seed resets the game. \\ \hline
 \texttt{BRIGHT?} & Request current backlight brightness; response \texttt{Brightness:N}. \\ \hline
 \texttt{BRIGHT:X} & Set backlight brightness (0--100, default 20; saved in flash). Example: \texttt{BRIGHT:50}. \\ \hline
-\texttt{THEME:X} & Set colour theme (0--11, default 0; saved in flash). List of themes is given in \nameref{sec:themes}. \\ \hline
+\texttt{THEME:X} & Set colour theme (0--11, default 0; saved in flash). List of themes is given in Appendix B. \\ \hline
 \texttt{HINTBTN:X} & Enable/disable the HINT button. X=0 - inactive, X=1 - active. Not saved; reset on reboot. \\ \hline
 \end{longtable}
+\normalsize
 
 \clearpage
 \section*{Appendix B. Colour Schemes for Backlight}
@@ -623,7 +686,7 @@ All questions regarding operation, configuration, and modification of the «ST-M
 \begin{center}
 \begin{tabular}{|c|l|}
 \hline
-\textbf{Code} & \textbf{Theme Name} \\ \hline
+\rowcolor{stblue!8}\textbf{Code} & \textbf{Theme Name} \\ \hline
     0 & Default - standard theme (default) \\
     1 & Neon Night - bright neon colours \\
     2 & Forest Glade - natural green and brown shades \\
